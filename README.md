@@ -34,13 +34,13 @@ released under the same GPL-3.0. It is not the original app; please report issue
 **本项目完全由 Grok、ChatGPT、Claude 和 Gemini 一起开发完成。**  
 作者本人在此项目中没有动过任何代码，全程基于 AI（vibe coding）完成。  
 
-如果对项目有什么不满或想吐槽的地方，可以轻轻告诉我哦～  
+如果对项目有什么不满或想吐槽的地方，可以告诉我哦～  
 请温柔一点，不要骂作者啦（鞠躬）
 
 **This project was completely developed by Grok, ChatGPT, Claude, and Gemini together.**  
 The author did not touch any code in this project; it was entirely based on AI (vibe coding).  
 
-If you have any complaints or feedback, feel free to share gently~  
+If you have any complaints or feedback, feel free to share~  
 Please be kind and don't be too harsh on the author (bow)
 
 ## 特点 · Features
