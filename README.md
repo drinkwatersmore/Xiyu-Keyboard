@@ -9,6 +9,26 @@
 Xiyu is a modified version of [Kotomo](https://github.com/YuanZhe-99/Kotomo) v0.1.8 by YuanZhe-99,
 released under the same GPL-3.0. It is not the original app; please report issues here.
 
+## 界面展示 · Screenshots
+
+### 混打输入 · Mix Pinyin and romaji
+![混打输入](docs/screenshots/01-mix-input.png)
+
+### 整句转换 · Whole-sentence conversion
+![整句转换](docs/screenshots/02-whole-sentence.png)
+
+### 多语言候选 · Multi-language candidates
+![多语言候选](docs/screenshots/03-candidates.png)
+
+### 潮汐玻璃主题 · Tidal Glass theme
+![潮汐玻璃](docs/screenshots/04-tidal-glass.png)
+
+### 更多工具 · More tools
+![更多工具](docs/screenshots/05-more-tools.png)
+
+### 主题切换 · Themes
+![主题](docs/screenshots/06-themes.png)
+
 ## 关于开发 · About Development
 
 **本项目完全由 Grok、ChatGPT 和 Claude 一起开发完成。**  
