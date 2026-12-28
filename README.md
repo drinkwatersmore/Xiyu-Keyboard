@@ -12,6 +12,16 @@
 Xiyu is a modified version of [Kotomo](https://github.com/YuanZhe-99/Kotomo) v0.1.8 by YuanZhe-99,
 released under the same GPL-3.0. It is not the original app; please report issues here.
 
+## 关于开发 · About Development
+
+**本项目完全由 Grok、ChatGPT 和 Claude 一起开发完成。**  
+作者本人只是使用 Web Coding（网页端 AI 编程工具）进行操作和指令，没有任何独立的编程能力或技术贡献。  
+如果对项目有任何不满或问题，请理性反馈，**请不要辱骂作者**。
+
+**This project was completely developed by Grok, ChatGPT, and Claude together.**  
+The author only used web coding tools (AI-assisted web coding) to give instructions and operate the process, and has no independent programming ability or technical contribution.  
+If you have any dissatisfaction or issues, please provide feedback rationally. **Please do not insult the author.**
+
 ## 特点 · Features
 
 - **三语混打，整句转换**：拼音、英文和日语罗马字在同一个键盘上直接打，不用切换。`chidai ni kai ni ikou`
