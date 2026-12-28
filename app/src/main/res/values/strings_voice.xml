@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_voice">Voice typing</string>
+    <string name="voice_unavailable">Voice typing needs Android\'s on-device speech recognition, which this device does not have. 汐语 never sends your voice to an online service.</string>
+    <string name="voice_permission">Voice typing needs the microphone. What you say is recognized on this device by Android\'s speech recognition; 汐语 does not record or send it.</string>
+    <string name="voice_allow">Allow microphone</string>
+    <string name="voice_tap">Tap the microphone and speak</string>
+    <string name="voice_listening">Listening…</string>
+    <string name="voice_no_match">Nothing was recognized. Tap to try again.</string>
+    <string name="voice_needs_model">The speech model for this language is not on this device. Android can download it from the provider of its speech recognition (Google on most devices).</string>
+    <string name="voice_downloading">Android is downloading the speech model. Try again when it is done.</string>
+    <string name="voice_unsupported">This device\'s speech recognition does not offer this language.</string>
+    <string name="voice_fail">Voice typing is not available right now.</string>
+    <string name="voice_off_here">Voice typing is off in this field</string>
+    <string name="voice_start">Start speaking</string>
+    <string name="voice_stop">Stop</string>
+    <string name="voice_model_download">The first time, voice typing downloads its speech model (about 1 GB, from hf-mirror.com). Wi-Fi is best.</string>
+    <string name="voice_model_progress">Downloading the speech model… %1$d%%</string>
+    <string name="voice_model_failed">The download failed. Check the network and try again; it continues where it stopped.</string>
+    <string name="voice_preparing">Getting ready…</string>
+    <string name="voice_fixing">✦ Fixing what was heard…</string>
+</resources>

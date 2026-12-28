@@ -1,0 +1,16 @@
+1
+00:00:00,000 --> 00:00:08,000
+Type ai: Chinese, English and Japanese candidates side by side
+
+2
+00:00:08,000 --> 00:00:15,000
+Pinyin and romaji in one string, with whole-sentence conversion
+
+3
+00:00:16,000 --> 00:00:23,000
+Chinese, Japanese and English in one string
+
+4
+00:00:23,000 --> 00:00:30,000
+Personal learning: candidates you pick move up, all on the device, and you can see, rank lower or delete them. This video was recorded in incognito mode, so nothing was learned
+

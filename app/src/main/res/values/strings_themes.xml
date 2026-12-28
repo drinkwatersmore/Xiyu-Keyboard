@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The theme editor (Settings → Themes, PLAN §11.4). -->
+    <string name="theme_preview_desc">Preview of the keyboard in this theme</string>
+    <string name="theme_shade">Light and dark</string>
+    <string name="theme_classic">Classic Glass</string>
+    <string name="theme_colors_note">Tap a color to set your own; the others follow the theme.</string>
+    <string name="theme_color_own">Yours</string>
+    <string name="theme_colors_reset">Reset all colors</string>
+    <string name="theme_image">Background and keys</string>
+    <string name="theme_image_pick">Choose a picture</string>
+    <string name="theme_image_remove">Remove picture</string>
+    <string name="theme_image_opacity">Picture opacity</string>
+    <string name="theme_image_bad">That file is not a picture 汐语 can read</string>
+    <string name="theme_press">Pressed-key highlight</string>
+    <string name="theme_press_desc">Glass turns brighter and clearer while pressed, and springs back when you let go.</string>
+    <string name="theme_press_note">When the system turns animations off, keys only change brightness.</string>
+    <string name="theme_backdrop">Background</string>
+    <string name="theme_backdrop_note">What lies behind the keys in Classic Glass. A background picture covers it.</string>
+    <string name="backdrop_aurora">Aurora</string>
+    <string name="backdrop_soft">Soft light</string>
+    <string name="backdrop_frost">Frosted</string>
+    <string name="backdrop_pearl">Pearl</string>
+    <string name="theme_saved">Saved themes</string>
+    <string name="theme_save">Save this theme</string>
+    <string name="theme_export">Export</string>
+    <string name="theme_import">Import</string>
+    <string name="theme_unnamed">Untitled</string>
+    <string name="theme_apply">Use</string>
+    <string name="theme_delete">Delete</string>
+    <string name="theme_saved_done">Saved</string>
+    <string name="theme_exported">Exported</string>
+    <string name="theme_export_failed">Could not export the theme</string>
+    <string name="theme_import_bad">That file is not a 汐语 theme</string>
+    <string name="theme_import_preview">This is how the keyboard will look. Use this theme?</string>
+    <string name="theme_per_mode">Theme per input mode</string>
+    <string name="theme_per_mode_note">A mode can have its own theme; the others use the current one.</string>
+    <string name="theme_per_mode_same">Current theme</string>
+    <string name="theme_color_hex">Color (#RRGGBB)</string>
+    <string name="theme_color_use">Use</string>
+    <string name="theme_color_default">Base color</string>
+    <string name="theme_name">Name</string>
+    <string name="theme_tide">Tidal Glass</string>
+    <string name="theme_role_background">Background</string>
+    <string name="theme_role_key">Keys</string>
+    <string name="theme_role_function">Function keys</string>
+    <string name="theme_role_pressed">Pressed keys</string>
+    <string name="theme_role_text">Text</string>
+    <string name="theme_role_secondary">Secondary text</string>
+    <string name="theme_role_accent">Accent</string>
+    <string name="theme_role_on_accent">Text on accent</string>
+    <string name="theme_role_candidate">Highlighted candidate</string>
+    <string name="theme_role_candidate_text">Highlighted candidate text</string>
+</resources>

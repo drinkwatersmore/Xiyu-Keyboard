@@ -1,0 +1,335 @@
+# Kotomo conversion corpus (PLAN.md §13.2, §13.3), run on the host by tests/conversion/run.sh.
+# Columns: id, mode (chinese, english, japanese, mixed), context (the text before the cursor; only
+# English uses it today, as the previous word), input (the letters typed; empty means nothing typed),
+# expected (acceptable outputs separated by "|"; a leading "!" means none of those outputs may appear
+# within the rank), rank (1, 3, 5; 0 means anywhere), notes.
+# A chinese or mixed mode may carry fuzzy-pinyin rules (PLAN §9.6): `chinese+fuzzy:z_zh,n_l` or
+# `chinese+fuzzy:all`; the line then runs on a librime build deployed with the rule file the app
+# generates for those switches (chinese.fuzzy.*). Chinese mode's neighbouring-key
+# correction (chinese.key_correction, feedback B2) is on as by default; `+nocorrection` runs the line
+# on a build deployed with it off.
+# A word typed in full shows its best emoji early (mixed.emoji_eager, feedback C2) as by default;
+# `+noeager` (any mode) ranks the line with the switch off: every emoji where the emoji weight puts it.
+# A japanese or mixed mode may carry Japanese fuzzy rules (feedback B4): `japanese+jfuzzy:voiced,cu` or
+# `mixed+jfuzzy:all`; the coordinator then converts with those rules on (japanese.fuzzy.*).
+# T04-002 (mixed, diannao → コンピューター within 5) was removed for now by the user on 2026-11-11:
+# no reliable data maps a Chinese word to the Japanese word that means the same (PLAN.md §5). The
+# id is not reused; the line returns when such data exists.
+# The corpus measures conversion, not key handling: the runner hands the whole input to the engine
+# the mode uses today (Chinese and Mixed: librime's set_input, where a space or an apostrophe is a
+# syllable delimiter; Japanese: one Mozc session fed letter by letter; English: the English engine
+# with the context as the previous word) and ranks the candidate bar's list as the keyboard builds
+# it, emoji included.
+# Every capability has a positive and a negative line. Every fixed conversion bug adds a line.
+# Never tune an engine to one line at the expense of others: the whole corpus runs before and after.
+id	mode	context	input	expected	rank	notes
+T01-001	chinese		nihao	你好	1	§13.2
+T01-002	chinese		jin tian tian qi hen hao	今天天气很好	1	§13.2: whole sentence with typed spaces
+T01-003	chinese		jintiantianqihenhao	今天天气很好	1	whole sentence without spaces
+T01-004	chinese		zhongguo	中国	1	common word
+T01-005	chinese		zg	中国	3	abbreviated pinyin (initials only)
+T01-006	chinese		shi	是	1	homophones: the most common first
+T01-007	chinese		shi	事|时|十|市	5	homophones: other common readings follow
+T01-008	chinese		woxiangqubeijing	我想去北京	1	sentence
+T01-009	chinese		dianhua	电话	1	word
+T01-010	chinese		xian	先|西安|现	3	syllable boundary ambiguity: xian / xi'an
+T01-011	chinese		xi'an	西安	1	apostrophe forces the boundary
+T01-012	chinese		nihoa	你好	3	spelling correction: luna_pinyin's key_correction rule ao/oa
+T01-015	chinese		tain	天|田|甜	3	spelling correction: ia/ai swapped (tain is tian)
+T01-013	chinese		zhongguo	zhongguo	5	the letters as typed are a candidate (PLAN §8.2)
+T01-014	chinese		coffee	coffee	5	English typed in Chinese mode is offered as typed
+T01-N03	chinese		nihao	!nihoa	0	correction never offers a misspelling
+T01-N04	chinese		nihao	!nihao	1	the typed letters never take first place from the Chinese words
+T01-N01	chinese		nihao	!こんにちは	0	Chinese mode offers no Japanese
+T01-N02	chinese		zhongguo	!中國	5	Simplified script: no Traditional 中國
+T02-001	english		helo	hello	3	spelling correction: dropped letter
+T02-002	english		teh	the	3	spelling correction: transposition
+T02-003	english		beautif	beautiful	3	completion
+T02-004	english		the	the	1	a correct word stays first
+T02-005	english		hell	hell	1	a correct word is not corrected away
+T02-006	english		Helo	Hello	3	case: a capital stays capital
+T02-007	english	the		first|same|most	5	next-word prediction after "the": nothing typed
+T02-008	english		qxzjvk	qxzjvk	1	gibberish: the typed letters stay first, nothing replaces them
+T02-N01	english		the	!teh	5	a correct word is not "corrected" into a misspelling
+T02-N02	english		hell	!hello	1	a correct word does not lose first place
+T03-001	japanese		watashiwanihonjin	私は日本人	1	§13.2; known gap: the particle は typed wa (PLAN §5.4)
+T03-002	japanese		nihon	日本	1	word
+T03-003	japanese		toukyou	東京	1	place name
+T03-004	japanese		arigatou	ありがとう|有難う	3	common expression
+T03-005	japanese		kyouhaiitenkidesune	今日はいい天気ですね	1	sentence with the particle は typed ha
+T03-006	japanese		sakura	桜|さくら	3	word
+T03-007	japanese		shi	し	0	romaji: shi gives the kana し
+T03-008	japanese		si	し	0	romaji: si gives the same kana (PLAN §9.6)
+T03-009	japanese		kitte	切手|きって	3	sokuon: doubled consonant
+T03-010	japanese		konnichiha	こんにちは	3	nn before a vowel
+T03-011	japanese		arigato	ありがとう	3	prediction: an unfinished word completes (PLAN §8.2)
+T03-012	japanese		kyou	今日	3	the reading's words
+T03-N02	japanese		sakura	!さくらんぼ	1	prediction never pushes the exact word from first place
+T03-N03	japanese		nihon	!日本人|!日本語	1	a completion never comes before the reading's own word
+T03-N01	japanese		nihao	!你好	0	pinyin is not converted as Chinese in Japanese mode
+T03-020	japanese		dongjing	東京	3	§2.3: Japanese mode reads pinyin as a Japanese word (japanese.cross.pinyin_to_kanji)
+T03-021	japanese		coffee	コーヒー	3	§2.3: Japanese mode reads English as its loanword (japanese.cross.english_to_katakana)
+T03-022	japanese		chidai	池袋	3	§2.3
+T03-023	japanese		nihon	日本	1	romaji first: cross-language candidates never displace Mozc's own
+T03-N05	japanese		dongjing	!东京	0	Japanese mode offers no Chinese candidate
+T04-001	mixed		diannao	电脑	3	§2.3: original language first
+T04-003	mixed		coffee	coffee	1	§2.3
+T04-004	mixed		coffee	コーヒー	3	§2.3, §13.2 T06-002
+T04-005	mixed		sakura	桜|さくら	3	§2.3
+T04-006	mixed		nihon	日本	1	§2.3
+T04-007	mixed		apple	apple	1	§2.3
+T04-008	mixed		apple	アップル	5	§2.3
+T04-009	mixed		neko	猫	3	§2.3
+T04-010	mixed		ai	爱	3	§2.3: ai keeps 爱, AI, 愛 and あい
+T04-011	mixed		ai	AI	5	§2.3
+T04-012	mixed		ai	愛|あい	5	§2.3
+T04-013	mixed		wo xihuan ai	我喜欢AI	5	the allow list: AI stands inside a sentence although the word list marks it offensive (user 2026-11-11)
+T04-014	mixed		aishishenme	AI是什么	3	the allow list, at the start of an unspaced sentence
+T04-N02	mixed		wo xihuan ai	!我喜欢AI	1	original language first: the Chinese reading of ai stays ahead of AI inside a pinyin sentence
+T04-N01	mixed		nihao	!こんにちは|!にはお	1	§13.2: nihao does not put Japanese first
+T04-020	mixed		change	change	3	§9.1: English and pinyin spell alike (chang'e); the common English word stays near the top
+T04-021	mixed		change	嫦娥	5	§9.1: the pinyin reading is kept
+T04-022	mixed		hang	行|航	3	§9.1
+T04-023	mixed		hang	hang	5	§9.1
+T04-024	mixed		long	龙	3	§9.1
+T04-025	mixed		long	long	3	§9.1
+T04-026	mixed		men	们|门	3	§9.1
+T04-027	mixed		men	men	5	§9.1
+T04-028	mixed		fan	饭|反	3	§9.1
+T04-029	mixed		fan	fan	5	§9.1
+T04-030	mixed		kai	开	1	§9.1: romaji and pinyin spell alike
+T04-031	mixed		kai	回|海|会|貝	5	§9.1: a Japanese reading of kai is kept
+T04-032	mixed		ni	你	1	§9.1
+T04-033	mixed		ni	に|二	5	§9.1: a Japanese reading of ni is kept
+T04-N03	mixed		kai	!回|!海|!会	1	§9.1: a Japanese reading of kai is not first
+T04-N04	mixed		long	!長|!Long	1	§9.1: neither Japanese nor a recased English word is first
+T05-001	mixed		mianjie	面接	3	§13.2
+T05-002	mixed		chidai	池袋	3	§13.2: reading いけぶくろ
+T05-003	mixed		dongjing	東京	3	§13.2: after Chinese 东京
+T05-004	mixed		dongjing	东京	1	§13.2: Chinese 东京 first
+T06-001	mixed		computer	コンピューター	3	§13.2
+T06-002	mixed		coffee	コーヒー	3	§13.2
+T07-001	mixed		chidai ni kai ni ikou	池袋に買いに行こう	1	§13.2: first whole-sentence candidate
+T07-002	mixed		chidai nikainiikou	池袋に買いに行こう	3	§13.2 (the draft's chida is a typo)
+T07-003	mixed		chidainikainiikou	池袋に買いに行こう	3	§13.2
+T07-004	mixed		zailiucard	在留カード	3	§13.2
+T07-005	mixed		chocolateokainiikou	チョコレートを買いに行こう	3	§13.2: the particle を typed o after a noun
+T08-001	chinese+fuzzy:z_zh		zongguo	中国	3	fuzzy pinyin z/zh: zongguo for zhongguo (PLAN §9.6)
+T08-002	chinese+fuzzy:c_ch		cifan	吃饭	3	fuzzy pinyin c/ch: cifan for chifan (PLAN §9.6)
+T08-003	chinese+fuzzy:s_sh		sijian	时间	3	fuzzy pinyin s/sh: sijian for shijian (PLAN §9.6)
+T08-004	chinese+fuzzy:n_l		lihao	你好	3	fuzzy pinyin n/l: lihao for nihao (PLAN §9.6)
+T08-005	chinese+fuzzy:f_h		hangjian	房间	3	fuzzy pinyin f/h: hangjian for fangjian (PLAN §9.6)
+T08-006	chinese+fuzzy:l_r		luguo	如果	3	fuzzy pinyin l/r: luguo for ruguo (PLAN §9.6)
+T08-007	chinese+fuzzy:an_ang		angquan	安全	3	fuzzy pinyin an/ang: angquan for anquan (PLAN §9.6)
+T08-008	chinese+fuzzy:en_eng		fengxi	分析	3	fuzzy pinyin en/eng: fengxi for fenxi (PLAN §9.6)
+T08-009	chinese+fuzzy:in_ing		yingwei	因为	3	fuzzy pinyin in/ing: yingwei for yinwei (PLAN §9.6)
+T08-010	chinese+fuzzy:ian_iang		xiangzai	现在	3	fuzzy pinyin ian/iang: xiangzai for xianzai (PLAN §9.6)
+T08-011	chinese+fuzzy:uan_uang		guangli	管理	3	fuzzy pinyin uan/uang: guangli for guanli (PLAN §9.6)
+T08-N01	chinese		zongguo	!中国	5	with z/zh off, zongguo does not stand for zhongguo
+T08-N02	chinese		cifan	!吃饭	5	with c/ch off, cifan does not stand for chifan
+T08-N03	chinese		sijian	!时间	5	with s/sh off, sijian does not stand for shijian
+T08-N04	chinese		lihao	!你好	5	with n/l off, lihao does not stand for nihao
+T08-N05	chinese		hangjian	!房间	5	with f/h off, hangjian does not stand for fangjian
+T08-N06	chinese		luguo	!如果	5	with l/r off, luguo does not stand for ruguo
+T08-N07	chinese		angquan	!安全	5	with an/ang off, angquan does not stand for anquan
+T08-N08	chinese		fengxi	!分析	5	with en/eng off, fengxi does not stand for fenxi
+T08-N09	chinese		yingwei	!因为	5	with in/ing off, yingwei does not stand for yinwei
+T08-N10	chinese		xiangzai	!现在	5	with ian/iang off, xiangzai does not stand for xianzai
+T08-N11	chinese		guangli	!管理	5	with uan/uang off, guangli does not stand for guanli
+T08-020	chinese+fuzzy:all		nihao	你好	1	with every rule on, exact spellings keep their first candidate
+T08-021	chinese+fuzzy:all		zhongguo	中国	1	with every rule on, exact spellings keep their first candidate
+T08-022	chinese+fuzzy:all		shijian	时间	1	with every rule on, exact spellings keep their first candidate
+T08-023	chinese+fuzzy:all		zg	中国	3	abbreviated pinyin still works with every rule on
+T08-024	chinese+fuzzy:all		lihao	你好	3	rules combine: every rule on
+T08-N20	chinese+fuzzy:z_zh		cifan	!吃饭	5	only the rules that are on apply: z/zh on, c/ch off
+T08-N21	chinese+fuzzy:n_l,l_r		rihao	!你好	5	n/l with l/r must not make r stand for n (rules do not chain, decision 16)
+T08-025	chinese+fuzzy:n_l,l_r		lihao	你好	3	with n/l and l/r on, l stands for n
+T08-026	chinese+fuzzy:n_l,l_r		liben	日本	3	with n/l and l/r on, l stands for r
+T08-N22	chinese+fuzzy:n_l,l_r		niben	!日本	5	with n/l and l/r on, n must not stand for r
+T08-030	mixed+fuzzy:z_zh		zongguo	中国	3	fuzzy pinyin through the coordinator: the deployed rules apply in Mixed mode (PLAN §9.7 layer 3)
+T08-N30	mixed		zongguo	!中国	3	negative: without the rule the coordinator does not read zong as zhong
+T08-J01	japanese		susi	寿司|すし	3	equivalent romaji spellings cost nothing (PLAN §9.6): si / shi
+T08-J02	japanese		sushi	寿司|すし	3	si / shi
+T08-J03	japanese		tuki	月|つき	3	tu / tsu
+T08-J04	japanese		tsuki	月|つき	3	tu / tsu
+T08-J05	japanese		zikan	時間	1	zi / ji
+T08-J06	japanese		jikan	時間	1	zi / ji
+T08-J07	japanese		syasin	写真	1	sya / sha
+T08-J08	japanese		shashin	写真	1	sya / sha
+T08-J09	japanese		huyu	冬	1	hu / fu
+T08-J10	japanese		fuyu	冬	1	hu / fu
+T08-J11	mixed		zikan	時間	5	equivalent spellings in Mixed mode: zi / ji
+T08-J12	mixed		jikan	時間	5	zi / ji
+T08-J13	mixed		syasin	写真	5	sya / sha
+T08-J14	mixed		shashin	写真	5	sya / sha
+T01-020	chinese		`hs	十	5	stroke lookup (PLAN §10.4): the app types the backquote for u; h 一 then s 丨
+T01-N20	chinese		`hs	!时	1	stroke lookup is not pinyin: hs must not read as the abbreviation of a word
+T03-030	japanese		わたしはにほんじん	私は日本人	3	kana typed on the 12-key flick layout go to Mozc as typed (PLAN §10.9)
+T01-021	chinese+double:xiaohe		nihc	你好	1	Xiaohe double pinyin (PLAN §10.4): ni, h + ao (c)
+T01-022	chinese+double:microsoft		nihk	你好	1	Microsoft double pinyin: ni, h + ao (k)
+T01-023	chinese+double:ziranma		vsgo	中国	1	Ziranma double pinyin: zh (v) + ong (s), g + uo (o)
+T01-024	chinese+double:sogou		bzj;	北京	1	Sogou double pinyin: b + ei (z), j + ing (;)
+T01-N21	chinese+double:xiaohe		nihao	!你好	1	with double pinyin on, full pinyin is no longer read as full pinyin
+T11-001	chinese+script:taiwan		ruanjian	軟體	3	§10.3: in Taiwan output the mainland reading still gives the Taiwan word (OpenCC phrases, §8.4)
+T11-002	chinese+script:taiwan		ruanti	軟體	3	§10.3: the Taiwan word typed by its own pinyin
+T11-003	chinese+script:taiwan		huashu	滑鼠	3	§10.3: 滑鼠, the Taiwan word for mouse
+T11-004	chinese+script:taiwan		wanglu	網路	3	§10.3: 網路, the Taiwan word for network
+T11-005	chinese+script:taiwan		yinbiaoji	印表機	3	§10.3: 印表機, the Taiwan word for printer
+T11-006	chinese+script:taiwan		jichengche	計程車	3	§10.3: 計程車, the Taiwan word for taxi
+T11-007	chinese+script:taiwan		jieyun	捷運	3	§10.3: 捷運, Taiwan's metro
+T11-008	chinese+script:taiwan		zixun	資訊	3	§10.3: 資訊, the Taiwan word for information
+T11-009	chinese+script:hong_kong		dishi	的士	3	§10.3: 的士, the Hong Kong word for taxi; known gap: OpenCC's HKPhrases does not list it
+T11-010	chinese+script:hong_kong		dianyou	電郵	3	§10.3: 電郵, the Hong Kong word for e-mail
+T11-N01	chinese		ruanti	!軟體	3	negative: Simplified output never shows the Taiwan form
+T11-011	chinese+script:taiwan		nihao	你好	1	§10.3: regional words never push an ordinary first word aside when none is among the candidates
+T01-N30	chinese		64426	!你好	5	negative: on the letter layout digits are not pinyin
+A7-001	mixed		shur	输入|熟人	1	feedback A7: an unfinished last syllable converts as in Chinese mode
+A7-N01	mixed		shur	!スモールヒル都市再生機構|!スモール・ヒル都市再生機構	5	feedback A7: no unrelated long Japanese name near the top of an unfinished input
+A7-002	mixed		zhongg	中国	1	feedback A7: an unfinished input keeps its candidates (it had none)
+A7-003	mixed		watashiwagakuseides	私は学生でs|私は学生des	3	feedback A7: Japanese keeps the letters still being typed after the sentence
+A7-N02	mixed		sh	!スモールヒル|!スモール・ヒル	3	feedback A7: an abbreviation's Japanese expansion is not first for two letters
+A3-001	mixed		chidai ni kai	池袋二回|池袋に回|池袋に会|池袋に買い|池袋に階	3	feedback A3: a typed space is a boundary in the Japanese reading too, so kai is read by itself
+A3-N01	mixed		chidai ni kai	!池袋二階	5	feedback A3: ni and kai are not joined across the space the person typed
+A3-002	mixed		chidai nikai	池袋二階	3	feedback A3: without a space between them the same letters still join
+A3-003	mixed		watashi ha gakusei desu	私は学生です	1	feedback A3: typed boundaries do not make the Japanese sentence dearer than without them
+A8-001	mixed+fuzzy:z_zh		zongguo	中国	3	feedback A8: z/zh in Mixed mode as in Chinese mode (T08-001)
+A8-002	mixed+fuzzy:c_ch		cifan	吃饭	3	feedback A8: c/ch in Mixed mode (T08-002)
+A8-003	mixed+fuzzy:s_sh		sijian	时间	3	feedback A8: s/sh in Mixed mode (T08-003)
+A8-004	mixed+fuzzy:n_l		lihao	你好	3	feedback A8: n/l in Mixed mode (T08-004)
+A8-005	mixed+fuzzy:f_h		hangjian	房间	3	feedback A8: f/h in Mixed mode (T08-005)
+A8-006	mixed+fuzzy:l_r		luguo	如果	3	feedback A8: l/r in Mixed mode (T08-006)
+A8-007	mixed+fuzzy:an_ang		angquan	安全	3	feedback A8: an/ang in Mixed mode (T08-007)
+A8-008	mixed+fuzzy:en_eng		fengxi	分析	3	feedback A8: en/eng in Mixed mode (T08-008)
+A8-009	mixed+fuzzy:in_ing		yingwei	因为	3	feedback A8: in/ing in Mixed mode (T08-009)
+A8-010	mixed+fuzzy:ian_iang		xiangzai	现在	3	feedback A8: ian/iang in Mixed mode (T08-010)
+A8-011	mixed+fuzzy:uan_uang		guangli	管理	3	feedback A8: uan/uang in Mixed mode (T08-011)
+A8-012	mixed+fuzzy:all		nihao	你好	1	feedback A8: with every rule on, the exact spelling keeps its first candidate in Mixed mode
+A8-013	mixed+fuzzy:all		woxiangqubeijing	我想去北京	1	feedback A8: with every rule on, an exact sentence stays first in Mixed mode
+A8-N01	mixed+fuzzy:z_zh		cifan	!吃饭	5	feedback A8: only the rules that are on apply in Mixed mode
+A8-N02	mixed+fuzzy:n_l,l_r		rihao	!你好	5	feedback A8: rules do not chain in Mixed mode either
+A8-020	mixed		susi	寿司	3	feedback A8: si for shi in Mixed mode
+A8-021	mixed		tuki	月	3	feedback A8: tu for tsu in Mixed mode
+A8-022	mixed		tikatetu	地下鉄	1	feedback A8: ti for chi and tu for tsu in Mixed mode
+A8-023	mixed		zikan	時間	3	feedback A8: zi for ji in Mixed mode
+A8-024	mixed		hune	船|舟	3	feedback A8: hu for fu in Mixed mode
+A8-025	mixed		fune	船|舟	3	feedback A8: fu spelled fu; the English word fun plus a particle does not push the romaji reading out
+A8-026	mixed		kitte	切手|切って	3	feedback A8: the small tsu (doubled consonant) in Mixed mode
+A8-027	mixed		konnichiha	こんにちは	1	feedback A8: ん typed nn in Mixed mode
+A8-028	mixed		konnitiha	こんにちは	1	feedback A8: ん typed nn with ti for chi
+A8-030	mixed+fuzzy:z_zh		woaizongguo	我爱中国	3	feedback A8: a fuzzy syllable inside a Mixed sentence
+A8-031	mixed+fuzzy:n_l		lihaoshijie	你好世界	3	feedback A8: a fuzzy syllable at the start of a Mixed sentence
+A8-N03	mixed		fune	!分へ|!楽しいへ	3	feedback A8: a three-letter English word plus a particle is not read into a romaji word
+A9-001	mixed		yu	语	0	feedback A9: the full list (the later stage) holds every character Chinese mode offers
+A9-002	mixed		yu	余	0	feedback A9: a common character beyond the first answer's six
+A9-003	mixed		shi	逝	0	feedback A9: a rare character, far down the list
+A9-004	mixed		shijian	试件	0	feedback A9: two syllables: the rarer words too
+A9-005	mixed		yu	与	1	feedback A9: the first place is unchanged by the fuller list
+A9-N01	mixed		shijian	!实际|!世纪	0	feedback A9: the full list holds no word for a prefix of the input (shi'ji)
+B6-001	mixed		tq	天气	5	feedback B6: abbreviated pinyin, two initials
+B6-002	mixed		zg	中国	3	feedback B6: as T01-005 in Chinese mode
+B6-003	mixed		woxhni	我喜欢你	1	feedback B6: initials between whole syllables
+B6-004	mixed		jttq	今天天气	1	feedback B6: four initials
+B6-N01	mixed		ok	OK|ok	1	feedback B6: a common English word stays first
+B6-N02	mixed		tv	TV|tv	1	feedback B6: letters that are an English abbreviation stay first
+B6-N03	mixed		the	the	1	feedback B6: t + he is not read before the English word
+B6-N04	mixed		nai	!你爱|!那爱	0	feedback B6: an initial is not split off a whole syllable
+B2-001	chinese		nohao	你好	3	feedback B2: o for its neighbour i, with chinese.key_correction on, as by default
+B2-002	chinese		xihuab	喜欢	3	feedback B2: b for its neighbour n
+B2-003	chinese		nihao	你好	1	feedback B2: an exact reading stays first with the correction on
+B2-N01	chinese		nohao	!你好	1	feedback B2: a corrected reading is never first while an exact one exists
+B2-N02	chinese		nu	!你|!不	5	feedback B2: exact readings (怒, 奴) come before the corrected ones
+B2-N03	chinese+nocorrection		nohao	!你好	5	feedback B2: not with chinese.key_correction off
+B2-N04	mixed		nohao	!你好	5	feedback B2: Mixed mode corrects by touch position, not through librime's correction
+B4-001	mixed+jfuzzy:long_vowel		koko	高校	3	feedback B4: a long vowel left out (ここ → こうこう), ranked with the exact readings
+B4-002	mixed+jfuzzy:long_vowel		gakko	学校	1	feedback B4: gakko is がっこ; the long vowel rule finds がっこう
+B4-003	mixed+jfuzzy:sokuon		zashi	雑誌	5	feedback B4: the small っ left out
+B4-004	mixed+jfuzzy:moraic_n		konichiha	こんにちは|今日は	1	feedback B4: ん left out before な行
+B4-005	mixed+jfuzzy:moraic_n		kinen	禁煙	5	feedback B4: ん + vowel typed with one n; 記念 stays first
+B4-006	mixed+jfuzzy:voiced		wadashi	私	1	feedback B4: た typed だ
+B4-007	mixed+jfuzzy:semi_voiced		ibbai	一杯|いっぱい	3	feedback B4: ぱ typed ば
+B4-008	mixed+jfuzzy:yoon		kiyou	今日	3	feedback B4: きょ typed きよ
+B4-009	mixed+jfuzzy:ra_na_da		kanada	体	3	feedback B4: ら typed な; カナダ stays first
+B4-010	mixed+jfuzzy:hi_shi		shito	人	3	feedback B4: ひ typed し
+B4-011	mixed+jfuzzy:loanword		hairu	ファイル	5	feedback B4: ファ typed ハ; 入る stays before it
+B4-012	mixed+jfuzzy:l_as_r		sakula	桜	1	feedback B4: l typed for r
+B4-013	mixed+jfuzzy:cu		cuki	月	3	feedback B4 (B3): cu typed for つ
+B4-014	mixed+jfuzzy:cu		cu	粗|醋	1	feedback B4 (B3): cu stays a pinyin syllable in Mixed mode
+B4-015	mixed+jfuzzy:cu		cu	つ|津	0	feedback B4 (B3): and is つ as well
+B4-016	mixed+jfuzzy:l_as_r,long_vowel		lamen	ラーメン	3	feedback B4: a respelled romaji may be what a kana rule starts from
+B4-017	japanese+jfuzzy:voiced		wadashi	私	3	feedback B4: Japanese mode takes the rule's word after Mozc's best
+B4-018	japanese+jfuzzy:long_vowel		tokyo	東京	3	feedback B4: Japanese mode, a long vowel left out twice
+B4-019	japanese+jfuzzy:cu		cuki	月	3	feedback B4 (B3): Japanese mode
+B4-020	mixed+jfuzzy:yotsugana		dikan	時間	3	feedback B4: じ typed ぢ
+B4-N01	mixed		koko	!高校	0	feedback B4: without the rule no long vowel is added
+B4-N02	mixed		wadashi	!私	0	feedback B4: without the rule だ is not た
+B4-N03	mixed		cuki	!月	0	feedback B4 (B3): without the rule cu is not つ
+B4-N04	japanese		wadashi	!私	0	feedback B4: Japanese mode, rule off
+B4-N05	mixed+jfuzzy:voiced		sakura	桜	1	feedback B4: the exact word stays first with the rule on
+B4-N06	mixed+jfuzzy:voiced		sakura	!ざぐら|!ザグラ	0	feedback B4: a fuzzy reading that is no word is not offered
+B4-N07	mixed+jfuzzy:voiced		ibbai	!一杯	0	feedback B4: は/ば does not bring は/ぱ along
+B4-N08	mixed+jfuzzy:all		nihao	你好	1	feedback B4: original language first with every rule on
+B4-N09	mixed+jfuzzy:all		the	the	1	feedback B4: an English word stays first with every rule on
+B4-N10	mixed+jfuzzy:all		tokyo	Tokyo	1	feedback B4: the word as typed stays before the fuzzy 東京
+C2-001	mixed		neko	🐈|🐱	5	feedback C2: a word typed in full shows its best emoji after the three best words
+C2-002	mixed		mao	🐈|🐱	5	feedback C2: a word typed in full shows its best emoji after the three best words
+C2-003	mixed		cat	🐈|🐱	5	feedback C2: a word typed in full shows its best emoji after the three best words
+C2-004	mixed		apple	🍎	5	feedback C2: a word typed in full shows its best emoji after the three best words
+C2-005	mixed		pingguo	🍎	5	feedback C2: a word typed in full shows its best emoji after the three best words
+C2-006	mixed		sakura	🌸	5	feedback C2: a word typed in full shows its best emoji after the three best words
+C2-007	mixed		yinghua	🌸	5	feedback C2: a word typed in full shows its best emoji after the three best words
+C2-008	mixed		birthday	🎂|🥳	5	feedback C2: a word typed in full shows its best emoji after the three best words
+C2-009	mixed		shengri	🎂|🥳	5	feedback C2: a word typed in full shows its best emoji after the three best words
+C2-010	mixed		coffee	☕	5	feedback C2: a word typed in full shows its best emoji after the three best words
+C2-011	mixed		kafei	☕	5	feedback C2: a word typed in full shows its best emoji after the three best words
+C2-012	mixed		computer	💻|🖥️	5	feedback C2: a word typed in full shows its best emoji after the three best words
+C2-013	mixed		diannao	💻|🖥️	5	feedback C2: a word typed in full shows its best emoji after the three best words
+C2-014	chinese		pingguo	🍎	5	feedback C2: Chinese mode, after the three best words and the letters as typed
+C2-015	english		apple	🍎	5	feedback C2: English mode
+C2-016	japanese		neko	🐈|🐱	5	feedback C2: Japanese mode
+C2-017	mixed		birthday	🎂	0	feedback C2: the other emoji of the word stay where the emoji weight puts them
+C2-N01	mixed		cat	!🐈|!🐱	3	feedback C2: the emoji never stands among the three best words
+C2-N02	mixed		pingg	!🍎	5	feedback C2: a word still being typed keeps its emoji after the words (the emoji weight)
+C2-N03	mixed		nihao	你好	1	feedback C2: a word with no emoji of its own is unchanged
+C2-N04	mixed+noeager		pingguo	!🍎	5	feedback C2, switch off: the emoji comes after five words, as the weight says
+C2-018	mixed+noeager		pingguo	🍎	0	feedback C2, switch off: the emoji is still offered
+C2-019	mixed+noeager		cat	🐈|🐱	0	feedback C2, switch off: the best emoji of the word is still the first of them
+C2-N05	chinese+noeager		pingguo	!🍎	5	feedback C2, switch off, Chinese mode
+C2-N06	english+noeager		birthday	!🥳|!🎂	3	feedback C2, switch off, English mode
+C2-N07	japanese+noeager		neko	!🐈|!🐱	5	feedback C2, switch off, Japanese mode
+C3-001	mixed		chidai'ni'kai'ni'ikou	池袋に買いに行こう	1	feedback C3: an apostrophe (the separator key, B1) is the same boundary as a space (T07-001)
+C3-002	mixed		chidai'ni'kainiikou	池袋に買いに行こう	1	feedback C3: boundaries at some places only
+C3-003	mixed		chidai'nikainiikou	池袋に買いに行こう	1	feedback C3: one boundary
+C3-004	mixed		chidai'ni'kai	池袋二回|池袋に回|池袋に会|池袋に買い|池袋に階	3	feedback C3: as A3-001 with apostrophes
+C3-N01	mixed		chidai'ni'kai	!池袋二階	5	feedback C3: as A3-N01, ni and kai are not joined across the apostrophe
+C3-N02	mixed		chidai'ni'kainiikou	!chidai二階に行こう|!chidaiに買いに行こう	0	feedback C3: the pinyin is never left as typed inside the Japanese sentence
+C3-N03	mixed		xi'an	西安	1	feedback C3: the apostrophe still separates pinyin syllables
+T06-003	mixed		Power	Power	1	0.1.1: preserve Shift capitalization on English candidate in Mixed mode
+T06-004	mixed		Power	パワー	5	0.1.1: English-to-Japanese katakana loanword matches even when capitalized
+T06-005	mixed		power	パワー	3	0.1.1: English-to-Japanese katakana loanword beats minor glosses
+T06-006	mixed		system	システム	5	0.1.1: English-to-Japanese loanword is not displaced by dependent POS suffixes
+T06-007	mixed		powers	パワー	5	0.1.1: plural English input falls back to singular katakana loanword
+T06-008	mixed		power ga hoshii	パワーが欲しい	3	0.1.1: English-to-Japanese loanword joins Japanese sentence composition
+T06-009	mixed		menu	メニュー	3	0.1.1: katakana loanword outranks echoed hiragana
+T06-N01	mixed		menu	!めぬ|!メヌ	3	0.1.1: unknown echoed kana never outranks katakana loanword
+T06-N02	mixed		mode	!もで	5	0.1.1: echoed kana does not enter top 5 over real words and loanwords
+T06-N03	mixed		power	!ぽうぇr	5	0.1.1: partial echoed kana does not enter top 5 over katakana loanword
+A9-006	mixed		yuanzhe	元	0	0.1.1: mixed pinyin offers 1st-syllable single characters when no whole word fits
+A9-007	mixed		yuanzhe	袁	0	0.1.1: rare 1st-syllable single characters become reachable after refine
+A9-008	mixed		nihaoshijie	你好	3	0.1.1: mixed pinyin offers non-composed 2-syllable phrase prefixes
+A9-009	mixed		nihaoshijie	你	5	0.1.1: mixed pinyin offers 1st-syllable characters on multi-syllable input
+A9-010	mixed		woxiangqubeijing	我想去	5	0.1.1: mixed pinyin offers non-composed 3-syllable phrase prefixes
+A9-011	mixed		jintiantianqi	今天	3	0.1.1: mixed pinyin offers 2-syllable phrase prefixes over whole fallback
+A9-N02	mixed		nihaoshijie	!你好市|!你好世	0	0.1.1: composed 3-syllable prefixes are suppressed
+A9-N03	mixed		jintiantianqi	!今天天	0	0.1.1: composed multi-syllable prefixes do not pollute candidates
+T17-001	chinese		xianyanbao	显眼包	1	0.1.2: rime-ice bundled modern slang in Chinese mode
+T17-002	chinese		qingxujiazhi	情绪价值	1	0.1.2: rime-ice bundled modern phrase in Chinese mode
+T17-003	chinese		songchigan	松弛感	1	0.1.2: rime-ice bundled modern phrase in Chinese mode
+T17-004	chinese		damoxing	大模型	1	0.1.2: rime-ice bundled tech term in Chinese mode
+T17-005	chinese		zhinengti	智能体	1	0.1.2: rime-ice bundled tech term in Chinese mode
+T17-006	chinese		dianzizhacai	电子榨菜	1	0.1.2: rime-ice bundled slang in Chinese mode
+T17-007	mixed		xianyanbao	显眼包	1	0.1.2: rime-ice bundled modern slang in Mixed mode
+T17-008	mixed		qingxujiazhi	情绪价值	1	0.1.2: rime-ice bundled modern phrase in Mixed mode
+T17-009	mixed		damoxing	大模型	1	0.1.2: rime-ice bundled tech term in Mixed mode
+T17-010	mixed		hajimi	哈基米	3	0.1.2: rime-ice bundled base slang in Mixed mode
+T17-N01	mixed		xianyanbao	!顕眼包|!けんがんほう	0	0.1.2: modern Chinese slang does not produce bogus Japanese conversion
+

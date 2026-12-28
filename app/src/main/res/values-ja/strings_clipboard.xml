@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clip_back">キーボードに戻る</string>
+    <string name="clip_tab_all">すべて</string>
+    <string name="clip_tab_pinned">固定とフレーズ</string>
+    <string name="clip_tab_codes">認証コード</string>
+    <string name="clip_tab_images">画像</string>
+    <string name="clip_tag_address">住所</string>
+    <string name="clip_tag_phone">電話</string>
+    <string name="clip_tag_link">リンク</string>
+    <string name="clip_tag_code">コード</string>
+    <string name="clip_tag_phrase">フレーズ</string>
+    <string name="clip_tag_image">画像</string>
+    <string name="clip_pinned">固定済み</string>
+    <string name="clip_time_phrase">クイックフレーズ</string>
+    <string name="clip_time_now">たった今</string>
+    <plurals name="clip_time_minutes">
+        <item quantity="other">%d 分前</item>
+    </plurals>
+    <plurals name="clip_time_hours">
+        <item quantity="other">%d 時間前</item>
+    </plurals>
+    <string name="clip_time_yesterday">昨日</string>
+    <plurals name="clip_time_days">
+        <item quantity="other">%d 日前</item>
+    </plurals>
+    <string name="clip_footer">この端末にのみ暗号化して保存 · %1$s · パスワードと機密情報は記録しません</string>
+    <plurals name="clip_kept_days">
+        <item quantity="other">%d 日間保存</item>
+    </plurals>
+    <string name="clip_footer_off">クリップボード履歴はオフです。コピーした内容は保存されません</string>
+    <string name="clip_manage">管理</string>
+    <string name="clip_empty_all">コピーしたテキストや画像がここに表示されます</string>
+    <string name="clip_empty_pinned">固定した項目はここに残ります</string>
+    <string name="clip_empty_codes">コピーした認証コードがここに表示されます</string>
+    <string name="clip_empty_images">コピーした画像がここに表示されます</string>
+    <string name="clip_actions">固定または削除</string>
+    <string name="clip_pin">固定</string>
+    <string name="clip_unpin">固定を解除</string>
+    <string name="clip_paste_all">全文を貼り付け</string>
+    <string name="clip_delete">削除</string>
+    <string name="clip_image_unsupported">この入力欄は画像の貼り付けに対応していません</string>
+    <string name="quick_region">クイック入力</string>
+    <string name="quick_close">クイック入力を閉じる</string>
+    <string name="quick_copied">コピーした内容</string>
+    <string name="quick_copied_image">画像</string>
+    <string name="quick_more_likely">有力</string>
+    <string name="clip_settings_clear">固定していない項目を消去</string>
+    <string name="clip_search">検索</string>
+    <string name="clip_filter_all">すべて</string>
+    <string name="clip_filter_pinned">固定</string>
+    <string name="clip_filter_phrases">定型文</string>
+    <string name="clip_filter_codes">確認コード</string>
+    <string name="clip_filter_links">リンク</string>
+    <string name="clip_filter_phones">電話番号</string>
+    <string name="clip_filter_addresses">住所</string>
+    <string name="clip_filter_text">テキスト</string>
+    <string name="clip_filter_images">画像</string>
+    <string name="clip_add_phrase">定型文を追加</string>
+    <string name="clip_select_all">表示中をすべて選択</string>
+    <string name="clip_cancel">キャンセル</string>
+    <string name="clip_save">保存</string>
+    <string name="clip_none_found">一致するものはありません。</string>
+    <string name="clip_edit_title">編集</string>
+    <string name="clip_edit_text">内容</string>
+    <string name="clip_edit_pinned">固定</string>
+    <string name="clip_edit_phrase">定型文（削除するまで残ります）</string>
+    <string name="clip_apps_section">何も残さないアプリ</string>
+    <string name="clip_apps_desc">これらのアプリで入力している間、汐语はコピーした内容を残さず、提案もしません。Android はキーボードにコピー元のアプリを知らせないため、入力中のアプリで判断します。アプリで入力している間に、キーボードのクリップボードパネルから追加できます。</string>
+    <string name="clip_apps_none">ありません。</string>
+    <string name="clip_apps_remove">削除</string>
+    <string name="clip_app_exclude">このアプリでは残さない</string>
+    <string name="clip_app_include">このアプリでも残す</string>
+    <string name="clip_footer_app_off">このアプリで入力している間は残しません。</string>
+    <plurals name="clip_delete_selected">
+        <item quantity="other">%d 件を削除</item>
+    </plurals>
+</resources>

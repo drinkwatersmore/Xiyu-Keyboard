@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Each language's own name, the same in every interface language. -->
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_zh_cn" translatable="false">简体中文</string>
+    <string name="language_zh_tw" translatable="false">繁體中文</string>
+    <string name="language_ja" translatable="false">日本語</string>
+    <string name="page_language">Interface language</string>
+    <string name="language_system">Follow the system</string>
+    <string name="language_system_desc">Your phone’s language when 汐语 has it, otherwise English</string>
+    <string name="language_note">The keyboard changes language the next time it opens.</string>
+    <string name="language_old_android">On this version of Android, 汐语 follows the system language.</string>
+</resources>

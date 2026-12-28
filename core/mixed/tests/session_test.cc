@@ -1,0 +1,494 @@
+// Host test of the session (the engine side of the engine ↔ app contract, version 7) against
+// the fake engines: keys, deletion, replacing and clearing the composition, options, selection.
+
+#include "check.h"
+#include "fake_engines.h"
+#include "fuzzy_kana.h"
+#include "input.h"
+#include "session.h"
+
+using namespace kotomo::mixed;
+using kotomo::mixed::test::Check;
+
+namespace {
+
+uint64_t generation = 0;
+
+/// Sends one key with the next generation.
+Snapshot Key(Session* session, char c) {
+  return session->Handle({.generation = ++generation, .command = Command::kKey,
+                          .code_point = static_cast<uint32_t>(c), .x = 100, .y = 75});
+}
+
+/// Sends a command without fields with the next generation.
+Snapshot Send(Session* session, Command command) {
+  return session->Handle({.generation = ++generation, .command = command});
+}
+
+/// Returns: the 0-based place of `text` in the snapshot, or -1.
+int Place(const Snapshot& snapshot, const std::string& text) {
+  for (size_t i = 0; i < snapshot.candidates.size(); ++i) {
+    if (snapshot.candidates[i].text == text) return static_cast<int>(i);
+  }
+  return -1;
+}
+
+}  // namespace
+
+/// Counts the English lookups that reach the engines.
+class Counting : public test::FakeEngines {
+ public:
+  std::vector<EnglishForm> English(std::string_view word) override {
+    ++english;
+    return test::FakeEngines::English(word);
+  }
+  int english = 0;
+};
+
+int main() {
+  {
+    // PLAN.md §5.5: a key more asks the engines only about the spans that end at the new
+    // letter; what was asked for the letters before it is remembered until the composition ends.
+    Counting counting;
+    const auto counted_lexicon = test::FakeLexicon();
+    Session incremental(counting, *counted_lexicon);
+    int before_last = 0;
+    for (const char c : std::string("tushuguanbook")) {
+      before_last = counting.english;
+      Key(&incremental, c);
+    }
+    const int for_last_key = counting.english - before_last;
+    Check(for_last_key > 0 && for_last_key <= 13, "Q7E-incremental-only-new-spans");
+    const int whole = counting.english;
+    Send(&incremental, Command::kBackspace);
+    Check(counting.english == whole, "Q7E-incremental-backspace-asks-nothing");
+    // Negative: the memory does not outlive the composition.
+    Send(&incremental, Command::kClear);
+    Key(&incremental, 'b');
+    Key(&incremental, 'o');
+    Check(counting.english > whole, "Q7E-incremental-forgotten-with-the-composition");
+  }
+  test::FakeEngines engines;
+  const auto lexicon = test::FakeLexicon();
+  Session session(engines, *lexicon);
+
+  // Keys build the composition; every answer carries the request's generation.
+  Key(&session, 's');
+  Key(&session, 'h');
+  Snapshot s = Key(&session, 'u');
+  Check(s.input == "shu" && s.cursor == 3 && s.generation == generation && s.stage == 0 &&
+            s.commit.empty() && Place(s, "书") == 0 && Place(s, "書") > 0,
+        "Q7-session-keys");
+  // Negative: a digit is not part of a composition and changes nothing.
+  Snapshot digit = Key(&session, '7');
+  Check(digit.input == "shu" && digit.generation == generation && Place(digit, "书") == 0,
+        "Q7-session-other-key-ignored");
+  // A space is a boundary hint inside the composition, not a commit (ADR-010).
+  s = Key(&session, ' ');
+  Check(s.input == "shu " && s.commit.empty() && Place(s, "书") == 0, "Q7-session-space-separates");
+  s = Send(&session, Command::kBackspace);
+  s = Send(&session, Command::kBackspace);
+  Check(s.input == "sh" && session.composition() == "sh", "Q7-session-backspace");
+
+  // Set replaces the composition (a mode switch hands its letters over); Clear drops it.
+  s = session.Handle({.generation = ++generation, .command = Command::kSet, .text = "book"});
+  Check(s.input == "book" && Place(s, "book") == 0 && Place(s, "本") > 0, "Q7-session-set");
+  s = Send(&session, Command::kClear);
+  Check(s.input.empty() && s.candidates.empty() && s.commit.empty(), "Q7-session-clear");
+  // Negative: deleting from an empty composition is harmless.
+  s = Send(&session, Command::kBackspace);
+  Check(s.input.empty() && s.candidates.empty(), "Q7-session-backspace-empty");
+
+  // Options: each cross-language switch (PLAN.md §9.10) and the weights reach the coordinator.
+  session.Handle({.generation = ++generation, .command = Command::kSet, .text = "book"});
+  s = session.Handle({.generation = ++generation, .command = Command::kOptions, .level = 1,
+                      .switches = kSwitchPinyinToJapanese | kSwitchEnglishToKatakana |
+                                  kSwitchWholeSentence});
+  Check(s.input == "book" && Place(s, "本") < 0 && Place(s, "ブック") > 0,
+        "Q7-session-switch-english-to-kanji-off");
+  s = session.Handle({.generation = ++generation, .command = Command::kOptions, .level = 1,
+                      .switches = kSwitchPinyinToJapanese | kSwitchEnglishToKanji |
+                                  kSwitchWholeSentence});
+  Check(Place(s, "本") > 0 && Place(s, "ブック") < 0, "Q7-session-switch-english-to-katakana-off");
+  session.Handle({.generation = ++generation, .command = Command::kSet, .text = "shu"});
+  s = session.Handle({.generation = ++generation, .command = Command::kOptions, .level = 1,
+                      .switches = kSwitchEnglishToKanji | kSwitchEnglishToKatakana |
+                                  kSwitchWholeSentence});
+  Check(Place(s, "书") == 0 && Place(s, "書") < 0, "Q7-session-switch-pinyin-to-japanese-off");
+  Check(!session.options().incognito, "Q7-session-incognito-off-by-default");
+  const Snapshot plain = session.Handle({.generation = ++generation, .command = Command::kOptions});
+  s = session.Handle({.generation = ++generation, .command = Command::kOptions,
+                      .weight = {-100, 0, 0}});
+  // A lower Chinese weight makes Chinese candidates cost more; the order of a language's own
+  // candidates stays, and the original language still comes first below the aggressive level.
+  Check(s.candidates[Place(s, "书")].cost ==
+                plain.candidates[Place(plain, "书")].cost + 4000 &&
+            s.candidates[Place(s, "書")].cost == plain.candidates[Place(plain, "書")].cost,
+        "Q7-session-weights");
+  s = session.Handle({.generation = ++generation, .command = Command::kOptions,
+                      .switches = kSwitchAll});
+  Check(session.options().incognito, "Q7-session-incognito");
+  session.Handle({.generation = ++generation, .command = Command::kOptions});
+
+  // Targets: Japanese mode asks for Japanese candidates only (contract version 3).
+  session.Handle({.generation = ++generation, .command = Command::kSet, .text = "book"});
+  s = session.Handle({.generation = ++generation, .command = Command::kOptions, .targets = 2});
+  bool japanese_only = !s.candidates.empty();
+  for (const Candidate& c : s.candidates) japanese_only = japanese_only && c.target == Lang::kJapanese;
+  Check(Place(s, "本") >= 0 && japanese_only, "Q7B-session-targets-japanese-only");
+  s = session.Handle({.generation = ++generation, .command = Command::kOptions});
+  Check(Place(s, "book") == 0 && s.candidates[0].target == Lang::kEnglish, "Q7B-session-targets-default-all");
+  session.Handle({.generation = ++generation, .command = Command::kSet, .text = "shu"});
+
+  // T10 (PLAN.md §9.7, layer 4): the text before the cursor makes its language a little
+  // cheaper and nothing else; the original language still comes first.
+  const Snapshot no_context = s = session.Handle({.generation = ++generation, .command = Command::kSet, .text = "shu"});
+  s = session.Handle({.generation = ++generation, .command = Command::kContext, .text = "これは本"});
+  Check(s.input == "shu" && Place(s, "书") == 0 &&
+            s.candidates[Place(s, "書")].cost == no_context.candidates[Place(no_context, "書")].cost - 300 &&
+            s.candidates[Place(s, "书")].cost == no_context.candidates[Place(no_context, "书")].cost,
+        "T10-context-japanese");
+  s = session.Handle({.generation = ++generation, .command = Command::kContext, .text = "前。"});
+  Check(s.candidates[Place(s, "书")].cost == no_context.candidates[Place(no_context, "书")].cost,
+        "T10-context-negative-punctuation-says-nothing");
+  s = session.Handle({.generation = ++generation, .command = Command::kContext, .text = ""});
+
+  // T10 (PLAN.md §9.8, §9.9): what the person chose before comes first, even across languages;
+  // a demoted reading sinks, a blocked one is not offered, forgetting restores the order.
+  const auto learn = [&session](const char* letters, const char* text, int16_t adjust) {
+    return session.Handle({.generation = ++generation, .command = Command::kLearn, .text = letters,
+                           .chosen = text, .adjust = adjust});
+  };
+  // Uses are weighed against the engines' own judgement: a single choice (100) does not turn a
+  // clear order over, two and a half do, and neither changes what other candidates cost.
+  s = learn("shu", "書", -100);
+  Check(Place(s, "书") == 0 && (s.candidates[Place(s, "書")].flags & kLearned) &&
+            s.candidates[Place(s, "書")].cost < no_context.candidates[Place(no_context, "書")].cost,
+        "T10-one-choice-is-no-flip");
+  s = learn("shu", "書", -250);
+  Check(s.input == "shu" && Place(s, "書") == 0 && (s.candidates[0].flags & kLearned) &&
+            s.candidates[Place(s, "书")].cost == no_context.candidates[Place(no_context, "书")].cost,
+        "T10-learned-reading-first");
+  // The rival's own uses weigh against it, and a pinned reading leads whatever was used.
+  s = learn("shu", "书", -900);
+  Check(Place(s, "书") == 0, "T10-more-used-rival-first");
+  s = learn("shu", "書", kPinned);
+  Check(Place(s, "書") == 0, "T10-pinned-first");
+  learn("shu", "书", 0);
+  learn("shu", "書", -250);
+  // Negative: a field that must leave no trace gets no personalized order.
+  s = session.Handle({.generation = ++generation, .command = Command::kOptions, .switches = kSwitchAll});
+  Check(Place(s, "书") == 0 && !(s.candidates[Place(s, "書")].flags & kLearned), "T12-incognito-ignores-history");
+  session.Handle({.generation = ++generation, .command = Command::kOptions});
+  s = learn("shu", "書", 0);
+  Check(Place(s, "书") == 0 && Place(s, "書") == Place(no_context, "書"), "T10-forgotten");
+  s = learn("shu", "书", 3000);
+  Check(Place(s, "书") > 0, "T10-demoted");
+  // A choice is not rewarded twice: what its pieces already gained, the whole reading's uses gain
+  // less, and the pieces alone never take off more than their cap, however many there are.
+  {
+    Session pieces(engines, *lexicon);
+    const auto teach = [&pieces](const char* letters, const char* text, int16_t adjust) {
+      return pieces.Handle({.generation = ++generation, .command = Command::kLearn, .text = letters,
+                            .chosen = text, .adjust = adjust});
+    };
+    const Snapshot plain_sentence = pieces.Handle({.generation = ++generation, .command = Command::kSet, .text = "shubook"});
+    const int32_t before = plain_sentence.candidates[Place(plain_sentence, "书book")].cost;
+    const int32_t rare = plain_sentence.candidates[Place(plain_sentence, "しゅbook")].cost;
+    const Snapshot whole_only = teach("shubook", "しゅbook", -200);
+    const int32_t by_whole = rare - whole_only.candidates[Place(whole_only, "しゅbook")].cost;
+    teach("shu", "しゅ", -200);
+    Snapshot all = teach("book", "book", -200);
+    const int32_t by_both = rare - all.candidates[Place(all, "しゅbook")].cost;
+    Check(Place(all, "しゅbook") == 0, "T10-chosen-whole-leads-its-pieces");
+    teach("shubook", "しゅbook", 0);
+    all = teach("book", "book", -200);
+    const int32_t by_pieces = rare - all.candidates[Place(all, "しゅbook")].cost;
+    Check(by_both >= std::max(by_whole, by_pieces) && by_both < by_whole + by_pieces, "T10-no-double-reward");
+    teach("shu", "しゅ", 0);
+    teach("shu", "书", -200);
+    all = teach("book", "book", -200);
+    const int32_t gained = before - all.candidates[Place(all, "书book")].cost;
+    Check(gained > 0 && gained <= 3000, "T10-pieces-are-capped");
+  }
+  s = learn("shu", "书", kBlocked);
+  Check(Place(s, "书") < 0 && !s.candidates.empty(), "T10-blocked");
+  s = learn("", "", 0);
+  Check(Place(s, "书") == 0, "T10-cleared");
+  // A piece's reading is learned too: the sentence that holds it moves.
+  const Snapshot before_piece = session.Handle({.generation = ++generation, .command = Command::kSet, .text = "tushuguan book"});
+  s = learn("book", "本", -2500);
+  Check(s.candidates[Place(s, "図書館本")].cost == before_piece.candidates[Place(before_piece, "図書館本")].cost - 2500 &&
+            s.candidates[Place(s, "图书馆book")].cost == before_piece.candidates[Place(before_piece, "图书馆book")].cost,
+        "T10-learned-piece");
+  learn("", "", 0);
+  session.Handle({.generation = ++generation, .command = Command::kSet, .text = "shu"});
+
+  // PLAN.md §5.5: a long composition is answered in two stages. Stage 0 holds each language's
+  // best sentence and says more follows; kRefine answers for the same generation as stage 1.
+  const Snapshot quick = session.Handle({.generation = ++generation, .command = Command::kSet,
+                                         .text = "tushuguan book tushuguan"});
+  Check(quick.stage == 0 && quick.more && !quick.candidates.empty() && quick.candidates.size() <= 3,
+        "Q7E-stage-0-quick");
+  const Snapshot full = session.Handle({.generation = generation, .command = Command::kRefine});
+  Check(full.stage == 1 && !full.more && full.generation == quick.generation && full.input == quick.input &&
+            full.candidates.size() >= quick.candidates.size() &&
+            full.candidates[0].text == quick.candidates[0].text && Replaces(full.generation, full.stage, quick.generation, quick.stage),
+        "Q7E-stage-1-refines-the-same-generation");
+  // What is on screen can be chosen at either stage.
+  s = session.Handle({.generation = ++generation, .command = Command::kSelect, .shown = full.generation, .index = 0});
+  Check(s.commit == full.candidates[0].text && !s.more, "Q7E-select-after-refine");
+  // Negative: a short composition is answered in full at once.
+  s = session.Handle({.generation = ++generation, .command = Command::kSet, .text = "tushuguan book"});
+  Check(!s.more && s.stage == 0 && s.candidates.size() > 3, "Q7E-short-input-one-stage");
+  session.Handle({.generation = ++generation, .command = Command::kSet, .text = "shu"});
+
+  // Feedback A9: the first answer lists librime's best few conversions and says more follows;
+  // kRefine lists every one, in librime's order, and nothing the first answer held is lost.
+  const Snapshot few = session.Handle({.generation = ++generation, .command = Command::kSet, .text = "yu"});
+  Check(few.more && few.stage == 0 && Place(few, "与") == 0 && Place(few, "语") < 0,
+        "A9-first-answer-is-cut-and-says-so");
+  const Snapshot all = session.Handle({.generation = generation, .command = Command::kRefine});
+  bool every = all.stage == 1 && !all.more;
+  int before = 0;
+  for (const char* text : {"与", "于", "鱼", "雨", "玉", "余", "语", "欲", "遇", "育", "预", "域"}) {
+    const int at = Place(all, text);
+    every = every && at >= before;
+    before = at;
+  }
+  Check(every, "A9-refine-lists-every-chinese-conversion-in-order");
+  for (const Candidate& candidate : few.candidates) {
+    Check(Place(all, candidate.text) >= 0, "A9-refine-keeps-the-first-answer");
+  }
+  // Negative: a list that was not cut asks for nothing more.
+  s = session.Handle({.generation = ++generation, .command = Command::kSet, .text = "shu"});
+  Check(!s.more, "A9-N-short-list-is-complete");
+
+  // Feedback B6: with abbreviated pinyin allowed, two initials are a Chinese word; with the
+  // switch off they are not read as pinyin.
+  s = session.Handle({.generation = ++generation, .command = Command::kSet, .text = "tq"});
+  Check(Place(s, "天气") >= 0, "B6-abbreviated-pinyin");
+  session.Handle({.generation = ++generation, .command = Command::kOptions,
+                  .switches = static_cast<uint8_t>(kSwitchAll & ~kSwitchIncognito & ~kSwitchAbbreviation)});
+  s = session.Handle({.generation = ++generation, .command = Command::kSet, .text = "tq"});
+  Check(Place(s, "天气") < 0, "B6-N-abbreviated-pinyin-off");
+
+  // Feedback B4: a Japanese fuzzy rule adds the word it finds, marked fuzzy, after the kOptions
+  // request that turns it on and never before.
+  s = session.Handle({.generation = ++generation, .command = Command::kSet, .text = "igu"});
+  Check(Place(s, "行く") < 0, "B4-N-fuzzy-off-by-default");
+  session.Handle({.generation = ++generation, .command = Command::kOptions, .fuzzy = kFuzzyVoiced});
+  s = session.Handle({.generation = ++generation, .command = Command::kSet, .text = "igu"});
+  Check(Place(s, "行く") >= 0 && (s.candidates[Place(s, "行く")].flags & kFuzzy), "B4-fuzzy-voiced-word");
+  // Negative: the exact reading keeps its place before the rule's reading of the same letters.
+  s = session.Handle({.generation = ++generation, .command = Command::kSet, .text = "iku"});
+  Check(Place(s, "行く") >= 0 && !(s.candidates[Place(s, "行く")].flags & kFuzzy), "B4-N-exact-word-not-fuzzy");
+  session.Handle({.generation = ++generation, .command = Command::kOptions});
+  session.Handle({.generation = ++generation, .command = Command::kOptions});
+  session.Handle({.generation = ++generation, .command = Command::kSet, .text = "shu"});
+
+  // T08 (PLAN.md §9.7, layer 1): `l` touched at the edge towards `k` also offers the reading
+  // with `k`, marked as a correction; a touch on the middle of the key offers none.
+  const auto typed = [&session](const char* word, int16_t last_x) {
+    Send(&session, Command::kClear);
+    Snapshot out;
+    for (const char* c = word; *c; ++c) {
+      out = session.Handle({.generation = ++generation, .command = Command::kKey,
+                            .code_point = static_cast<uint32_t>(*c),
+                            .x = static_cast<int16_t>(c[1] ? -1 : last_x), .y = static_cast<int16_t>(c[1] ? -1 : 225)});
+    }
+    return out;
+  };
+  s = typed("bool", 855);
+  Check(s.input == "bool" && Place(s, "book") >= 0 && (s.candidates[Place(s, "book")].flags & kFuzzy),
+        "T08-key-correction");
+  s = typed("bool", 900);
+  Check(Place(s, "book") < 0, "T08-key-correction-negative-touch-on-the-key");
+  // Feedback A4: the outer quarter of the key counts (x 875 is a quarter key from the border
+  // at 850), a touch nearer the middle than that does not.
+  s = typed("bool", 872);
+  Check(Place(s, "book") >= 0 && (s.candidates[Place(s, "book")].flags & kFuzzy), "A4-key-correction-outer-quarter");
+  s = typed("bool", 880);
+  Check(Place(s, "book") < 0, "A4-key-correction-negative-inner-half");
+  s = typed("book", 745);  // `k` touched at its edge towards `j`: the word as typed stays first
+  Check(Place(s, "book") == 0, "T08-key-correction-never-first");
+  session.Handle({.generation = ++generation, .command = Command::kSet, .text = "shu"});
+  s = Send(&session, Command::kBackspace);
+  s = Key(&session, 'u');
+
+  // Selection commits a candidate of the snapshot on screen and empties the composition.
+  const uint64_t shown = s.generation;
+  const uint16_t cross = static_cast<uint16_t>(Place(s, "書"));
+  // Negative: an index the snapshot does not have, and a stale snapshot, commit nothing.
+  Snapshot bad = session.Handle({.generation = ++generation, .command = Command::kSelect,
+                                 .shown = shown, .index = 99});
+  Check(bad.commit.empty() && bad.input == "shu", "Q7-session-select-bad-index");
+  bad = session.Handle({.generation = ++generation, .command = Command::kSelect, .shown = shown,
+                        .index = cross});
+  Check(bad.commit.empty() && bad.input == "shu", "Q7-session-select-stale-snapshot-refused");
+  s = session.Handle({.generation = ++generation, .command = Command::kSelect,
+                      .shown = bad.generation, .index = cross});
+  Check(s.commit == "書" && s.input.empty() && s.candidates.empty() &&
+            session.composition().empty(),
+        "Q7-session-select-commits");
+
+  // Negative: a composition cannot grow past the limit.
+  for (size_t i = 0; i < kMaxInput + 10; ++i) Key(&session, 'a');
+  Check(session.composition().size() == kMaxInput, "Q7-session-length-limit");
+  // T09 (PLAN.md §5.6, §9.5): local changes. `tushuguan book` reads as 图书馆 + book or
+  // 図書館 + 本; the person changes one piece at a time.
+  const auto set = [&session](const char* text) {
+    return session.Handle({.generation = ++generation, .command = Command::kSet, .text = text});
+  };
+  const auto alternatives = [&session](uint16_t begin, uint16_t end) {
+    return session.Handle({.generation = ++generation, .command = Command::kAlternatives,
+                           .begin = begin, .end = end});
+  };
+  const auto lock = [&session](const Snapshot& shown, int index) {
+    return session.Handle({.generation = ++generation, .command = Command::kLock,
+                           .shown = shown.generation, .index = static_cast<uint16_t>(index)});
+  };
+  const auto all_hold = [](const Snapshot& snapshot, const std::string& text, uint16_t begin) {
+    if (snapshot.candidates.empty()) return false;
+    for (const Candidate& c : snapshot.candidates) {
+      bool found = false;
+      for (const Piece& piece : c.pieces) {
+        found = found || (piece.locked && piece.text == text && piece.begin == begin);
+      }
+      if (!found || c.text.find(text) == std::string::npos) return false;
+    }
+    return true;
+  };
+  const Snapshot free_run = set("tushuguan book");
+  Check(Place(free_run, "图书馆book") >= 0 && Place(free_run, "図書館本") >= 0, "T09-free");
+  Snapshot span = alternatives(10, 14);
+  Check(span.focus_begin == 10 && span.focus_end == 14 && span.input == "tushuguan book" &&
+            Place(span, "book") >= 0 && Place(span, "本") >= 0 && Place(span, "ブック") >= 0 &&
+            span.candidates[0].pieces[0].begin == 10,
+        "T09-alternatives-of-a-span");
+  s = lock(span, Place(span, "本"));
+  Check(s.focus_end == 0 && all_hold(s, "本", 10) && Place(s, "图书馆本") >= 0 &&
+            Place(s, "図書館本") >= 0 && Place(s, "图书馆book") < 0,
+        "T09-lock-and-convert-around");
+  // The other piece changes; the locked one is not rewritten.
+  span = alternatives(0, 9);
+  Check(Place(span, "图书馆") >= 0 && Place(span, "図書館") >= 0, "T09-alternatives-of-another-span");
+  s = lock(span, Place(span, "図書館"));
+  Check(all_hold(s, "本", 10) && all_hold(s, "図書館", 0) && s.candidates[0].text == "図書館本",
+        "T09-confirmed-piece-not-rewritten");
+  // Typing on keeps the locks.
+  s = Key(&session, ' ');
+  s = Key(&session, 'a');
+  s = Key(&session, 'i');
+  Check(all_hold(s, "本", 10) && all_hold(s, "図書館", 0), "T09-locks-stay-while-typing");
+  // Deleting into a lock drops it, and only it.
+  for (int i = 0; i < 4; ++i) s = Send(&session, Command::kBackspace);
+  Check(s.input == "tushuguan boo", "T09-backspace-into-a-lock");
+  s = Key(&session, 'k');
+  Check(s.input == "tushuguan book" && all_hold(s, "図書館", 0) && !all_hold(s, "本", 10),
+        "T09-backspace-into-a-lock-drops-it");
+  // Restore: the raw input converts as if nothing had been chosen.
+  set("tushuguan book");
+  span = alternatives(10, 14);
+  lock(span, Place(span, "本"));
+  s = Send(&session, Command::kRestore);
+  Check(s.candidates.size() == free_run.candidates.size() &&
+            s.candidates[0].text == free_run.candidates[0].text && !all_hold(s, "本", 10),
+        "T09-restore-raw-input");
+  // Keep the English as typed.
+  span = alternatives(10, 14);
+  s = lock(span, kAsTyped);
+  Check(all_hold(s, "book", 10) && Place(s, "図書館本") < 0, "T09-keep-as-typed");
+  // Negative: a span that cuts a lock, a stale answer and a lock without a span change nothing.
+  Snapshot cut = alternatives(8, 12);
+  Check(cut.focus_end == 0 && all_hold(cut, "book", 10), "T09-span-cutting-a-lock-refused");
+  span = alternatives(0, 9);
+  Send(&session, Command::kContext);
+  s = lock(span, 0);
+  Check(!all_hold(s, span.candidates[0].text, 0), "T09-stale-lock-refused");
+  s = lock(s, 0);
+  Check(!all_hold(s, s.candidates[0].text, 0) && all_hold(s, "book", 10), "T09-lock-needs-a-span");
+  // Partial commit: the first piece goes to the field, the rest stays composed with its lock.
+  const int chinese = Place(s, "图书馆book");
+  Check(chinese >= 0, "T09-sentence-before-partial-commit");
+  Snapshot partial = session.Handle({.generation = ++generation, .command = Command::kCommitPrefix,
+                                     .shown = s.generation, .index = static_cast<uint16_t>(chinese),
+                                     .end = 9});
+  Check(partial.commit == "图书馆" && partial.input == "book" && all_hold(partial, "book", 0),
+        "T09-partial-commit");
+  // Undo brings the composition and its locks back, once.
+  s = Send(&session, Command::kUndo);
+  Check(s.commit.empty() && s.input == "tushuguan book" && all_hold(s, "book", 10), "T09-undo");
+  s = Send(&session, Command::kUndo);
+  Check(s.input == "tushuguan book", "T09-undo-only-once");
+  // Negative: a boundary inside a piece commits nothing.
+  partial = session.Handle({.generation = ++generation, .command = Command::kCommitPrefix,
+                            .shown = s.generation, .index = 0, .end = 5});
+  Check(partial.commit.empty() && partial.input == "tushuguan book", "T09-partial-commit-needs-a-boundary");
+  // Undo after a whole commit; a key typed after the commit ends it.
+  s = session.Handle({.generation = ++generation, .command = Command::kSelect,
+                      .shown = partial.generation, .index = 0});
+  Check(!s.commit.empty() && s.input.empty(), "T09-select-with-a-lock");
+  s = Send(&session, Command::kUndo);
+  Check(s.input == "tushuguan book" && all_hold(s, "book", 10), "T09-undo-a-whole-commit");
+  s = session.Handle({.generation = ++generation, .command = Command::kSelect,
+                      .shown = s.generation, .index = 0});
+  Key(&session, 'a');
+  s = Send(&session, Command::kUndo);
+  Check(s.input == "a", "T09-a-key-ends-undo");
+  Send(&session, Command::kClear);
+
+  // Prefix candidate select commits the prefix and drops only the consumed bytes, leaving the
+  // rest composed; undo takes the prefix commit back, while selecting a kSentence clears all.
+  s = set("nihao");
+  const int p_ni = Place(s, "你");
+  Check(p_ni > 0 && !(s.candidates[p_ni].flags & kSentence), "Q7-session-prefix-offered");
+  s = session.Handle({.generation = ++generation, .command = Command::kSelect,
+                      .shown = s.generation, .index = static_cast<uint16_t>(p_ni)});
+  Check(s.commit == "你" && s.input == "hao" && session.composition() == "hao",
+        "Q7-session-prefix-select-keeps-remainder");
+  s = Send(&session, Command::kUndo);
+  Check(s.input == "nihao" && Place(s, "你好") >= 0, "Q7-session-prefix-undo");
+  const int whole_nihao = Place(s, "你好");
+  s = session.Handle({.generation = ++generation, .command = Command::kSelect,
+                      .shown = s.generation, .index = static_cast<uint16_t>(whole_nihao)});
+  Check(s.commit == "你好" && s.input.empty() && session.composition().empty(),
+        "Q7-session-whole-select-clears");
+
+  s = set("tushuguan book");
+  const int p_lib = Place(s, "图书馆");
+  Check(p_lib >= 0 && !(s.candidates[p_lib].flags & kSentence), "Q7-session-mixed-prefix-offered");
+  s = session.Handle({.generation = ++generation, .command = Command::kSelect,
+                      .shown = s.generation, .index = static_cast<uint16_t>(p_lib)});
+  Check(s.commit == "图书馆" && s.input == "book" && session.composition() == "book",
+        "Q7-session-mixed-prefix-skips-delimiter");
+  Send(&session, Command::kClear);
+
+  // Contract v10: kLockText locks an explicit surface and reading on a span, reconverts around it,
+  // survives commitPrefix and undo, is cleared by restore, and rejects invalid/partial spans.
+  s = set("tushuguan book");
+  s = session.Handle({.generation = ++generation, .command = Command::kLockText,
+                      .text = "トショカン", .reading = "としょかん", .target = 1,
+                      .begin = 0, .end = 9});
+  Check(all_hold(s, "トショカン", 0) && Place(s, "トショカン本") >= 0, "V10-lock-text-japanese-kana");
+  const int lock_idx = Place(s, "トショカン本");
+  Snapshot prefix = session.Handle({.generation = ++generation, .command = Command::kCommitPrefix,
+                                    .shown = s.generation, .index = static_cast<uint16_t>(lock_idx),
+                                    .end = 9});
+  Check(prefix.commit == "トショカン" && prefix.input == "book", "V10-lock-text-commit-prefix");
+  s = Send(&session, Command::kUndo);
+  Check(s.input == "tushuguan book" && all_hold(s, "トショカン", 0), "V10-lock-text-undo");
+  // Negative: cutting an existing lock, pointing at delimiter, or out-of-bounds does nothing.
+  s = session.Handle({.generation = ++generation, .command = Command::kLockText,
+                      .text = "bad", .reading = "", .target = 2, .begin = 4, .end = 14});
+  Check(all_hold(s, "トショカン", 0) && !all_hold(s, "bad", 4), "V10-lock-text-cutting-lock-refused");
+  s = session.Handle({.generation = ++generation, .command = Command::kLockText,
+                      .text = "bad", .reading = "", .target = 2, .begin = 9, .end = 14});
+  Check(all_hold(s, "トショカン", 0) && !all_hold(s, "bad", 9), "V10-lock-text-delimiter-refused");
+  // Restore clears the explicit text lock.
+  s = Send(&session, Command::kRestore);
+  Check(!all_hold(s, "トショカン", 0) && Place(s, "図書館本") >= 0, "V10-lock-text-restore");
+  Send(&session, Command::kClear);
+
+  return kotomo::mixed::test::Result();
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_enter_search">検索</string>
+    <string name="key_enter_send">送信</string>
+    <string name="key_enter_go">移動</string>
+    <string name="key_enter_next">次へ</string>
+    <string name="key_enter_previous">前へ</string>
+    <string name="key_enter_done">完了</string>
+
+
+    <string name="script_taiwan">台湾</string>
+    <string name="script_hong_kong">香港</string>
+
+    <string name="candidate_details">%1$s · %2$s</string>
+    <string name="candidate_forget">忘れる</string>
+    <string name="source_chinese">中国語辞書</string>
+    <string name="source_japanese">日本語辞書</string>
+    <string name="source_english">英語辞書</string>
+    <string name="source_learned">入力から学習</string>
+    <string name="source_your_dictionaries">ユーザー辞書</string>
+    <string name="source_sentence">文全体</string>
+    <string name="source_prediction">予測</string>
+    <string name="source_symbol">記号</string>
+    <string name="source_emoji">絵文字</string>
+    <string name="source_typed">入力どおり</string>
+    <string name="source_cross_language">他の言語から変換</string>
+
+    <!-- Before the first unlock (Direct Boot): the clipboard and AI need the person's data. -->
+    <string name="locked_notice">デバイスのロックを解除すると使えます</string>
+
+    <!-- Japanese mode: the candidate bar's notice when this build carries no Mozc data, and the
+         segment (bunsetsu) controls in the toolbar's place while a conversion is open. -->
+    <string name="bar_japanese_unavailable">このビルドでは日本語を変換できません</string>
+    <string name="segment_edit">文節</string>
+    <string name="segment_shorter">縮める</string>
+    <string name="segment_longer">伸ばす</string>
+    <string name="segment_commit_here">ここまで確定</string>
+    <string name="segment_commit_through">第%1$d文節まで確定</string>
+    <string name="segment_restore">入力に戻す</string>
+    <string name="segment_whole">文全体</string>
+    <string name="segment_position">文節 %1$d / %2$d · %3$s</string>
+</resources>

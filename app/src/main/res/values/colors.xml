@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keyboard theme tokens (light): Material 3 neutral surfaces with a blue primary. -->
+<resources>
+    <color name="kb_background">#E9EBF1</color>
+    <color name="kb_key">#FDFCFF</color>
+    <color name="kb_key_function">#D3DAE8</color>
+    <color name="kb_key_pressed">#C4CCDC</color>
+    <color name="kb_ink">#1A1C20</color>
+    <color name="kb_ink_secondary">#5B5F68</color>
+    <color name="kb_accent">#3451C7</color>
+    <color name="kb_on_accent">#FFFFFF</color>
+    <color name="kb_accent_container">#DCE1FF</color>
+    <color name="kb_on_accent_container">#0E1A54</color>
+    <color name="kb_key_shadow">#1F000000</color>
+    <!-- Clipboard tags (PhoneClipboard): addresses, links and phone numbers; quick phrases. -->
+    <color name="clip_tag_neutral">#E4E6EA</color>
+    <color name="clip_on_tag_neutral">#3A3F4A</color>
+    <color name="clip_tag_phrase">#F6DCC4</color>
+    <color name="clip_on_tag_phrase">#7A3E0B</color>
+    <!-- Segment source badges (SegmentStrip, SegmentPanel). -->
+    <color name="seg_tag_en">#D6F0E0</color>
+    <color name="seg_on_tag_en">#135D36</color>
+    <!-- Settings app surfaces (SettingsHome, SettingsMixed, SettingsTablet). -->
+    <color name="settings_background">#DCE5FB</color>
+    <color name="settings_card">#FFFFFF</color>
+    <color name="settings_inset">#EEF0F3</color>
+    <color name="settings_divider">#EEF0F3</color>
+</resources>

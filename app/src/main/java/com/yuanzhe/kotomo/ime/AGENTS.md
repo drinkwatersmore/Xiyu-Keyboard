@@ -1,0 +1,97 @@
+# ime/
+> L2 | Parent: ../../../../../../../../AGENTS.md
+
+- `CandidateBar.kt` 决定候选与工具的槽位、热区和选中项。空闲时的画面交给 ToolbarGlass，候选出现时立即换成整条胶囊。被行尾截断的候选在箭头前淡出
+- `CandidateDetailsBar.kt` 占候选栏的位置显示长按候选的读音、来源和操作
+- `Candidates.kt` 将引擎候选映射到显示序号和日文注音。混合模式只在开着日语时补假名
+- `CandidatesPanel.kt` 铺开全部候选。packRows 按词宽分行，SegmentPanel 复用它的 WordRows
+- `ContextData.kt` 校验四个模型并排除残留搭配表，记录打开时是否崩溃过
+- `ContextSense.kt` 串行重排与点选学习，叠加通过验证的个人模型。ContextProfile 原子写新版密文。主动删词或清空后移除旧密文和临时文件，引擎最多等 8 毫秒
+- `CellArt.kt` 在后台线程把静止的一格水滴画成图片重复用，图片到齐前先垫一层底色。设置页的长列表靠它滚动不卡，只由 GlassPlates.cell 使用
+- `ChoicePlate.kt` 画长按选单的底板和选中格。经典是方板，潮汐从键里长出来。PopupLayer 独占
+- `Corrections.kt` 识别同码改选并返回误选提交的原词对
+- `DeleteBuzz.kt` 按马达时长和连删间隔安排触觉脉冲。DeleteBuzzer 也播放 FlickFeel 的震动
+- `EmojiExtras.kt` 表情收藏与组合
+- `EmojiIndex.kt` 表情索引
+- `EmojiPanel.kt` 表情网格按类别连续滚动。时钟标签进入常用、收藏、组合和颜文字，长按打开肤色卡片
+- `EmojiStyles.kt` 表情字体与样式包
+- `FieldEdits.kt` 混合提交的三种输入框编辑（整句、前缀、退格恢复），逐步核对编辑器的返回值。KotomoService 只按它报告的结果学习、撤销和推进组合
+- `Fields.kt` 输入字段分类
+- `FingerDrop.kt` 手指在潮汐工具栏上滑动时那颗清水滴的走法：被图标粘住、拉长，停下或松手时化进膜里（Melt）。ToolbarGlass 独占
+- `FlickFeel.kt` 字母键上滑、下滑和往回滑时，按手指行程算出每一下震动，以及松手后水滴缩回时的一串
+- `FormsPanel.kt` 日语活用与假名写法。语体标签可点选、滑动，也可在卡片上横扫
+- `DropTrail.kt` 水珠拉长后的水尾 comet 和留在路上的小水滴 drips。设置的标签栏与键盘工具栏共用
+- `Fusion.kt` 把挨近的水滴粘成一条外轮廓，可随一张 Membrane 起伏。潮汐所有形状的唯一来源，FusedShape 缓存结果
+- `Fuzzy.kt` 模糊拼音与双拼映射
+- `GlassChips.kt` 一排单选标签，点选或按住滑动。面板的分类、语言和语体共用
+- `LiquidShape.kt` 潮汐空格的按压曲面和随之起伏的文字基线。只凹下手指所在处，波向两边走
+- `GlassKeys.kt` 画经典柔光或潮汐水光、键帽和压扁拉长的变换。KeyboardView 独占，弹层借它铺底色。经典的底面按主题选的样式画：极光两色流动光、柔光冷蓝灰明暗、磨砂颗粒加斜向冷光（静止，不排帧）、珍珠暖冷光泽带
+- `GlassParts.kt` 开关、滑杆、分段滑块、多选块和进度条的画法。设置页与面板共用，手势不在这里
+- `GlassPlates.kt` 两套玻璃的共用画笔：潮汐的水滴与彩珠（边是水色光，不用白），经典的整板、发丝线和选中格。Joins 说明一格与哪几边相接。设置页的一套把静止的格子交给 CellArt
+- `GlassPreview.kt` 按键预览。经典是独立镜片，潮汐把整颗键和拉出的水滴画成一片，缩回末段换回原键帽
+- `PanelGlass.kt` 面板底色与一格玻璃。键盘位置上的面板把底色铺到导航条下面（panelUnderBar），翻译卡片不铺。glassCell 处理点击和按压，bareCell 只在按下时显形，LocalPlates 传递主题画笔
+- `Handwriting.kt` 手写语言与识别
+- `HandwritingPanel.kt` 书写区与操作键。候选词交给键盘顶部的候选栏
+- `HardKeys.kt` 物理键事件映射
+- `HotWords.kt` 后台生成中日热词全拼索引。输入时只查内存
+- `IconSway.kt` 工具栏图标对手指下水滴的反应：挤开、吸住、放大、弹回。只算数，ToolbarGlass 照着画
+- `Idioms.kt` 成语补全
+- `Inflection.kt` 日语词形变化
+- `InlineAutofill.kt` 系统自动填充建议
+- `JapaneseFuzzy.kt` 日语模糊读音
+- `KanjiScript.kt` 汉字字形转换
+- `KeyboardColors.kt` 解析调色板与背景图，分发 GlassKeys、TideGlass 和 GlassPlates。ThemeShade.over 为键盘和设置页固定明暗。borrow 让主题缩略图临时换色，不影响正在用的键盘
+- `KeyboardMemory.kt` 按应用保存输入模式。update 返回写盘结果，清除时可强制重写
+- `KeyboardView.kt` 命中检测、手势、键帽绘制和背景帧调度。向 PopupLayer 提供无字底色 drawScene 和键上的字，跳过它正在画的键。underBar 让背景盖住系统导航条，面板取 keysHeight
+- `KeyFeedback.kt` 按功能键和连打速度选择系统触感
+- `KeyMotion.kt` 按落点和毫秒时间给出按压深度。潮汐松手先拉长再缩回，经典短促回弹。ChoiceMotion 驱动长按选单
+- `KeySound.kt` 按键音合成与播放
+- `KeyVibration.kt` 按主题塑造按键震动和语音就绪短嗡
+- `KotomoService.kt` 调度输入、原候选重排与热词。按上屏事件绑定原生序号，退格成功才撤销。编辑器拒绝上屏时不学习、不推进，组合保持原样。输入窗口铺到导航条下面，底部空间交给底部的键盘或面板，只有没有屏幕键盘时才是 content 的内边距
+- `LanguageUse.kt` 按输入、选词和上文估计中日英的可能性
+- `Layout.kt` 键位几何与命中检测
+- `LearningData.kt` 清除引擎、个人模型及样本、混合学习、下一词、键盘记忆和上下文快照。各存储返回可等待的结果，后台汇总后报告是否都删掉。forgetWord 同样汇总单删一个词
+- `Membrane.kt` 包在一排水滴外面的弹性膜：被水珠从里面顶起，水珠走后弹回、抖两下。标签栏和工具栏各有一张，只算起伏，不画
+- `MixedEngine.kt` 混合输入会话与引擎协调
+- `MixedLearning.kt` 混合输入学习与衰减。update 和 clear 返回写盘结果，删词重试写当前状态，不回写旧快照
+- `ModelFiles.kt` 模型文件清单与校验
+- `OfflineVoice.kt` 离线语音识别
+- `PanelParts.kt` 面板共用的顶行、按钮、网格、结果板、弹出层和长按菜单。popupPlace 选弹出层的位置，PopupScene 让它透出模糊的面板
+- `Pc.kt` 远程键盘与修饰键
+- `PopupLayer.kt` 盖满输入窗口的最上层，画按键预览、长按选单、角标、光标放大镜和工具选中的一瞬。不接收触摸
+- `Posture.kt` 折叠屏与窗口尺寸
+- `Predictions.kt` 记住哪个词后面常接哪个词，上屏后给出，异步保存。PreviousWord 给每次上屏一个 NextWordStep，退格恢复时只撤这一次并还原前词
+- `PreeditBar.kt` 预编辑文本绘制
+- `Probe.kt` 按键与候选延迟统计。按下后超过 1 秒才画出的不算
+- `Punctuation.kt` 智能标点
+- `QuickInput.kt` 快捷输入候选
+- `QuickPanel.kt` 更多工具与快捷设置。开关和分段用设置页的控件，画笔跟随键盘主题。首屏工具行拉齐不露半截，还能滚时尾端轻淡出
+- `Regional.kt` 地区用词
+- `RimeDeploy.kt` 部署中文输入数据
+- `Romaji.kt` 罗马字转假名
+- `SegmentPanel.kt` 逐段修改：片段、整句候选、分组卡片和假名原文。“提交到这里”写明到第几段
+- `SiriWaveView.kt` 语音波形绘制
+- `SpeechModel.kt` 按会话加载识别器，空闲回收并清理识别文本
+- `StylusInk.kt` 手写笔轨迹
+- `TextWords.kt` 光标按词移动
+- `Tools.kt` Tool 列出全部工具，TextEditing 发送编辑键。ToolGrid 与 EditPanel 绘制网格和编辑键。toolRowHeight 按首屏高度拉齐整行
+- `TideGlass.kt` 潮汐的明暗色板、透色键面（水色折光边，功能键面里一圈水膜，按得越深越透）、候选栏的长条与高亮镜片，以及经典工具栏里跟手的 ToolLens。浮在键盘上的画面归 GlassPlates
+- `TideWater.kt` 潮汐键帽后面的浅海：同一格光纹以两个角度相乘，随时间漂移，上缘淡出。设置页用它静止的一刻
+- `ToolbarGlass.kt` 空闲时的工具栏。经典是划发丝线的整板，潮汐是一串由水颈相连的水滴，外面包着膜，打开的工具是在膜里走动的彩珠（走法用设置的 TabTrack），手指滑过的图标照 IconSway 动。CandidateBar 独占
+- `ToolBursts.kt` 工具被选中的一瞬，每个工具一套形状，中心对准图标，放不下时缩小。PopupLayer 独占，不推迟工具的动作
+- `ToolMarks.kt` 24 格坐标里的矢量零件、每个工具的颜色和打开后停稳的图标
+- `TranslateBuffer.kt` 翻译输入缓冲
+- `TranslateCard.kt` 挂在候选栏上方的翻译卡片。退出后停止光标和翻译任务
+- `Voice.kt` 语音输入语言与识别
+- `VoicePanel.kt` 识别状态、波形和麦克风。经典是竖条和方形麦克风，潮汐是流动的波和一颗大水滴
+- `VoicePermissionActivity.kt` 麦克风权限请求
+- `WindowFit.kt` 键盘下方留白、文字是否被键盘挡住与重新上报高度
+- `WritingPanel.kt` 写作动作、语言和边写边出的结果，确认后才替换
+
+- `PersonalRank.kt` 用拼写和相邻文字训练成对偏好。留出样本验证通过才发布。
+
+- `PersonalFiles.kt` 用 Keystore 密封样本和模型。仅在进程内关联提交序号和样本编号。
+
+- `PersonalTraining.kt` 按充电、空闲和温度调度训练。按序号撤销样本，向 ContextSense 发布只读快照。
+
+[PROTOCOL]: Update this header on change, then check AGENTS.md

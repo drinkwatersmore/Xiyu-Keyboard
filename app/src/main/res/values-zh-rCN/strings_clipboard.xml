@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clip_back">返回键盘</string>
+    <string name="clip_tab_all">全部</string>
+    <string name="clip_tab_pinned">固定与短语</string>
+    <string name="clip_tab_codes">验证码</string>
+    <string name="clip_tab_images">图片</string>
+    <string name="clip_tag_address">地址</string>
+    <string name="clip_tag_phone">电话</string>
+    <string name="clip_tag_link">链接</string>
+    <string name="clip_tag_code">验证码</string>
+    <string name="clip_tag_phrase">短语</string>
+    <string name="clip_tag_image">图片</string>
+    <string name="clip_pinned">已固定</string>
+    <string name="clip_time_phrase">快捷短语</string>
+    <string name="clip_time_now">刚刚</string>
+    <plurals name="clip_time_minutes">
+        <item quantity="other">%d 分钟前</item>
+    </plurals>
+    <plurals name="clip_time_hours">
+        <item quantity="other">%d 小时前</item>
+    </plurals>
+    <string name="clip_time_yesterday">昨天</string>
+    <plurals name="clip_time_days">
+        <item quantity="other">%d 天前</item>
+    </plurals>
+    <string name="clip_footer">仅存于本机并加密 · %1$s · 密码与敏感内容不记录</string>
+    <plurals name="clip_kept_days">
+        <item quantity="other">保留 %d 天</item>
+    </plurals>
+    <string name="clip_footer_off">剪贴板历史已关闭，复制的内容不会保存</string>
+    <string name="clip_manage">管理</string>
+    <string name="clip_empty_all">复制的文字与图片会显示在这里</string>
+    <string name="clip_empty_pinned">固定一条内容，它就会一直保留在这里</string>
+    <string name="clip_empty_codes">复制的验证码会显示在这里</string>
+    <string name="clip_empty_images">复制的图片会显示在这里</string>
+    <string name="clip_actions">固定或删除</string>
+    <string name="clip_pin">固定</string>
+    <string name="clip_unpin">取消固定</string>
+    <string name="clip_paste_all">粘贴全文</string>
+    <string name="clip_delete">删除</string>
+    <string name="clip_image_unsupported">此输入框不支持粘贴图片</string>
+    <string name="quick_region">快捷输入</string>
+    <string name="quick_close">关闭快捷输入</string>
+    <string name="quick_copied">刚复制</string>
+    <string name="quick_copied_image">图片</string>
+    <string name="quick_more_likely">更可能</string>
+    <string name="clip_settings_clear">清除未固定的内容</string>
+    <string name="clip_search">搜索</string>
+    <string name="clip_filter_all">全部</string>
+    <string name="clip_filter_pinned">已固定</string>
+    <string name="clip_filter_phrases">快捷短语</string>
+    <string name="clip_filter_codes">验证码</string>
+    <string name="clip_filter_links">链接</string>
+    <string name="clip_filter_phones">电话号码</string>
+    <string name="clip_filter_addresses">地址</string>
+    <string name="clip_filter_text">文字</string>
+    <string name="clip_filter_images">图片</string>
+    <string name="clip_add_phrase">添加快捷短语</string>
+    <string name="clip_select_all">全选显示的项</string>
+    <string name="clip_cancel">取消</string>
+    <string name="clip_save">保存</string>
+    <string name="clip_none_found">没有匹配的内容。</string>
+    <string name="clip_edit_title">编辑</string>
+    <string name="clip_edit_text">内容</string>
+    <string name="clip_edit_pinned">固定</string>
+    <string name="clip_edit_phrase">快捷短语（一直保留，直到你删除）</string>
+    <string name="clip_apps_section">不保留剪贴的应用</string>
+    <string name="clip_apps_desc">在这些应用中打字时，汐语不保留、也不提供你复制的内容。Android 不会告诉键盘文字是从哪个应用复制的，所以这里按你正在打字的应用判断。在某个应用中打字时，可以从键盘的剪贴板面板把它加入。</string>
+    <string name="clip_apps_none">无。</string>
+    <string name="clip_apps_remove">移除</string>
+    <string name="clip_app_exclude">此应用不保留</string>
+    <string name="clip_app_include">此应用保留</string>
+    <string name="clip_footer_app_off">在这个应用中打字时不保留。</string>
+    <plurals name="clip_delete_selected">
+        <item quantity="other">删除 %d 项</item>
+    </plurals>
+</resources>

@@ -1,0 +1,350 @@
+name: Build
+
+# The full build from a fresh clone (doc/en-us/development.md), split into jobs:
+#
+#   docs          java tool/CheckDocs.java
+#   mozc          mozc.yml: Mozc's host build and glue tests, the Android libraries (cached)
+#   data          Boost, the prebuilt Chinese data, the English dictionary, the emoji asset, the
+#                 cross-language lexicon and its sample check, the compiled lexicon
+#   host          the librime and English host tests, then the whole conversion corpus
+#                 (tests/conversion/run.sh) against its two baselines: one regressed line fails
+#   android       Gradle check, the debug and release APKs (signed only when the secrets exist)
+#   release       on a v* tag, the signed release APKs on a GitHub release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Check documentation
+        run: java tool/CheckDocs.java
+
+  # The same run's Mozc build is the only source of Mozc on CI; see mozc.yml for why.
+  mozc:
+    uses: ./.github/workflows/mozc.yml
+
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      deps-key: ${{ steps.deps.outputs.key }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Every submodule except Mozc, which the mozc job checks out on its own.
+      - name: Check out the engine submodules
+        run: |
+          git config -f .gitmodules --get-regexp '\.path$' | awk '$2 != "third_party/mozc" {print $2}' \
+            | xargs git submodule update --init --depth 1
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Ninja
+        run: sudo apt-get install -y ninja-build > /dev/null
+
+      # Pinned, hash-checked downloads (Boost and the data sources). Some upstreams publish only
+      # "the current file" (CC-CEDICT), so a fresh download stops matching its pin as soon as the
+      # upstream replaces it; the cache keeps the pinned bytes for later runs. The key is the pins
+      # themselves (build-lock.json's data sources and Boost, and the tools that carry the same
+      # hashes), and an older entry is restored when they move, since every tool re-checks each
+      # file it finds and downloads only what is missing or stale.
+      - name: Download cache key
+        id: deps
+        run: |
+          pins=$(python3 -c 'import json; l = json.load(open("build-lock.json")); print(json.dumps([l["dataSources"], l["upstreams"]["boost"]], sort_keys=True))' | sha256sum | cut -c1-16)
+          echo "key=deps-$pins-${{ hashFiles('tool/BuildEnglishDict.java', 'tool/BuildRimeDict.java', 'lexicon/*.java', 'scripts/fetch-boost.sh') }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache/restore@v6
+        id: restore
+        with:
+          path: .deps
+          key: ${{ steps.deps.outputs.key }}
+          restore-keys: deps-
+
+      - name: Boost headers
+        run: scripts/fetch-boost.sh 2>&1 | tee -a "$RUNNER_TEMP/downloads.log"
+
+      # The app ships compiled Chinese data, so the phone never compiles it on first use.
+      - name: Prebuilt Chinese data
+        run: scripts/prebuild-rime.sh
+
+      - name: English dictionary
+        run: java tool/BuildEnglishDict.java 2>&1 | tee -a "$RUNNER_TEMP/downloads.log"
+
+      - name: Emoji asset
+        run: java lexicon/EmojiData.java 2>&1 | tee -a "$RUNNER_TEMP/downloads.log"
+
+      - name: Cross-language lexicon
+        run: java -Xmx4g lexicon/CrossLexicon.java 2>&1 | tee -a "$RUNNER_TEMP/downloads.log"
+
+      - name: Lexicon sample check
+        run: java lexicon/CheckSamples.java
+
+      - name: Compiled cross-language lexicon
+        run: |
+          cmake -S core/mixed -B build/host/mixed -G Ninja -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build/host/mixed --target kotomo_lexicon_compile
+          build/host/mixed/kotomo_lexicon_compile build/lexicon/pinyin-ja.tsv build/lexicon/en-ja.tsv build/lexicon/cross.klx
+
+      # Saved even when a later step failed, so the files that did match their pins are kept.
+      - uses: actions/cache/save@v6
+        if: always() && steps.deps.outputs.key != '' && steps.restore.outputs.cache-hit != 'true'
+        with:
+          path: .deps
+          key: ${{ steps.deps.outputs.key }}
+
+      - name: Explain a moved upstream file
+        if: failure()
+        run: |
+          if grep -E 'sha256 [0-9a-f]{64}, (pinned|expected) [0-9a-f]{64}' "$RUNNER_TEMP/downloads.log" 2>/dev/null; then
+            echo "::error title=Pinned data source changed::The upstream file was updated and no longer matches its pin (上游文件已更新，需要移动锁定). Move the pin in build-lock.json and the tool deliberately, then re-run CheckSamples and the whole conversion corpus."
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kotomo-data
+          path: |
+            build/rime-prebuilt/
+            build/lexicon/
+            build/emoji/
+          if-no-files-found: error
+          retention-days: 7
+
+  host:
+    needs: [mozc, data]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check out the engine submodules
+        run: |
+          git config -f .gitmodules --get-regexp '\.path$' | awk '$2 != "third_party/mozc" {print $2}' \
+            | xargs git submodule update --init --depth 1
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Install Ninja, CMake and the NDK
+        run: |
+          sudo apt-get install -y ninja-build > /dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1" "ndk;30.0.16248370" > /dev/null
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: .deps
+          key: ${{ needs.data.outputs.deps-key }}
+          restore-keys: deps-
+
+      - name: Boost headers
+        run: scripts/fetch-boost.sh
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: kotomo-data
+          path: build
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: kotomo-mozc
+          path: build/mozc/out
+
+      - name: Restore the Mozc line service's executable bit
+        run: chmod +x build/mozc/out/host/kotomo_mozc_service
+
+      - name: librime host tests
+        run: |
+          cmake -S core/rime -B build/host/rime -G Ninja -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build/host/rime
+          ctest --test-dir build/host/rime --output-on-failure
+
+      - name: English host test
+        run: sh core/english/tests/run-host.sh
+
+      # Also builds the coordinator and runs its unit tests (ctest), then the corpus through the
+      # app's facades and through the coordinator, each against its committed baseline.
+      - name: Conversion corpus
+        run: tests/conversion/run.sh
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: conversion-reports
+          path: build/conversion/
+          if-no-files-found: ignore
+
+  android:
+    needs: [mozc, data]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check out the engine submodules
+        run: |
+          git config -f .gitmodules --get-regexp '\.path$' | awk '$2 != "third_party/mozc" {print $2}' \
+            | xargs git submodule update --init --depth 1
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      # The Rime data staging runs the SDK's CMake before the native build would install it.
+      - name: Install CMake and the NDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1" "ndk;30.0.16248370" > /dev/null
+
+      # The English dictionary and emoji tasks read the pinned sources in .deps/.
+      - uses: actions/cache/restore@v6
+        with:
+          path: .deps
+          key: ${{ needs.data.outputs.deps-key }}
+          restore-keys: deps-
+
+      - name: Boost headers
+        run: scripts/fetch-boost.sh
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: kotomo-data
+          path: build
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: kotomo-mozc
+          path: ${{ runner.temp }}/mozc
+
+      # The layout scripts/build-mozc.sh installs for the app build.
+      - name: Install Mozc for the app build
+        run: |
+          for abi in arm64-v8a x86_64; do
+            install -D -m 0755 "$RUNNER_TEMP/mozc/$abi/libkotomo_mozc.so" "build/mozc-prebuilt/jniLibs/$abi/libkotomo_mozc.so"
+          done
+          install -D -m 0644 "$RUNNER_TEMP/mozc/mozc.data" build/mozc-prebuilt/assets/mozc.data
+
+      # Pull requests from forks and repositories without the secrets get an unsigned release APK.
+      - name: Setup release signing
+        if: ${{ env.HAS_KEYSTORE == 'true' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/kotomo.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/kotomo.jks" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > key.properties
+
+      # AGP downloads the platform and build tools named in app/build.gradle.kts.
+      - name: Build and check
+        env:
+          KOTOMO_REQUIRE_RIME_PREBUILT: "1"
+          KOTOMO_REQUIRE_MOZC: "1"
+          KOTOMO_REQUIRE_LEXICON: "1"
+        run: ./gradlew --no-daemon check assembleDebug assembleRelease
+
+      - name: Verify release signature
+        if: ${{ env.HAS_KEYSTORE == 'true' }}
+        run: |
+          for apk in app/build/outputs/apk/release/app-*-release.apk; do
+            echo "$apk"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk"
+          done
+
+      - name: Remove the signing files
+        if: always()
+        run: rm -f key.properties "$RUNNER_TEMP/kotomo.jks"
+
+      # The log names a failed test and its line only; the reports hold the message and the output.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: android-test-reports
+          path: |
+            app/build/reports/tests/
+            app/build/test-results/
+            app/build/reports/lint-results-*.html
+          if-no-files-found: ignore
+
+      # One artifact per ABI, so the phone build downloads without the emulator one.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kotomo-arm64-v8a
+          path: app/build/outputs/apk/*/app-arm64-v8a-*.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kotomo-x86_64
+          path: app/build/outputs/apk/*/app-x86_64-*.apk
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [docs, host, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: kotomo-arm64-v8a
+          path: artifacts/kotomo-arm64-v8a
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: kotomo-x86_64
+          path: artifacts/kotomo-x86_64
+
+      # A release ships only signed APKs; without the secrets the APKs are named *-unsigned.apk
+      # and this step fails.
+      - name: Name the release APK
+        run: |
+          mkdir -p release
+          for abi in arm64-v8a x86_64; do
+            apk="artifacts/kotomo-$abi/release/app-$abi-release.apk"
+            [ -f "$apk" ] || { echo "::error::no signed $abi release APK; set the signing secrets"; exit 1; }
+            cp "$apk" "release/Kotomo-${GITHUB_REF_NAME}-$abi.apk"
+          done
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: release/*
+          generate_release_notes: true

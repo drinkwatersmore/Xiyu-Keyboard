@@ -1,0 +1,335 @@
+/**
+ * [INPUT]: 依赖 ClipboardHistory 的条目、Rows 的卡片与 GlassControls 的控件。
+ * [OUTPUT]: ClipboardPage 查看、筛选、编辑和删除剪贴历史。AppsSection 选择不保留内容的应用。
+ * [POS]: 由 OptionPages 的目录打开。键盘里的剪贴面板是 ime/clipboard/ClipboardPanel。
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+package com.yuanzhe.kotomo.settings
+
+import android.graphics.Bitmap
+import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.yuanzhe.kotomo.R
+import com.yuanzhe.kotomo.ime.clipboard.Ago
+import com.yuanzhe.kotomo.ime.clipboard.Clip
+import com.yuanzhe.kotomo.ime.clipboard.ClipKind
+import com.yuanzhe.kotomo.ime.clipboard.ClipboardHistory
+
+/** One category the clipboard page filters by, and which items it keeps. */
+internal enum class ClipFilter(@StringRes val label: Int, val keeps: (Clip) -> Boolean) {
+    ALL(R.string.clip_filter_all, { true }),
+    PINNED(R.string.clip_filter_pinned, { it.pinned }),
+    PHRASES(R.string.clip_filter_phrases, { it.phrase }),
+    CODES(R.string.clip_filter_codes, { it.kind == ClipKind.CODE }),
+    LINKS(R.string.clip_filter_links, { it.kind == ClipKind.LINK }),
+    PHONES(R.string.clip_filter_phones, { it.kind == ClipKind.PHONE }),
+    ADDRESSES(R.string.clip_filter_addresses, { it.kind == ClipKind.ADDRESS }),
+    IMAGES(R.string.clip_filter_images, { it.isImage }),
+    TEXT(R.string.clip_filter_text, { it.kind == ClipKind.TEXT }),
+    ;
+
+    companion object {
+        /**
+         * Narrows [items] to the category and the search.
+         * Returns: the items of [filter] whose text holds [query] (ignoring case and surrounding
+         * spaces), in the history's order. Pure, unit-tested.
+         */
+        fun apply(items: List<Clip>, filter: ClipFilter, query: String): List<Clip> {
+            val q = query.trim()
+            return items.filter { filter.keeps(it) && (q.isEmpty() || it.text.contains(q, ignoreCase = true)) }
+        }
+    }
+}
+
+/**
+ * Draws the clipboard history page (PLAN §10.7), reached from the clipboard options: search, the categories,
+ * the items with their tag and age (tap to edit: text, pin, quick phrase, delete), selecting
+ * several to delete them at once, and adding a quick phrase.
+ *
+ * Notes: the items are the person's own clipboard history, read from the same encrypted history
+ * the keyboard keeps ([ClipboardHistory]); every change goes through it. The search, category,
+ * selection and open editor are saved with the activity, so they survive dark mode and rotation.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ClipboardPage() {
+    val context = LocalContext.current
+    val history = remember { ClipboardHistory.get(context) }
+    val items by history.items.collectAsState()
+    var query by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf(ClipFilter.ALL) }
+    var selected by rememberSaveable { mutableStateOf(listOf<Long>()) }
+    var editing by rememberSaveable { mutableStateOf<Long?>(null) }
+    var adding by rememberSaveable { mutableStateOf(false) }
+    val now = remember { System.currentTimeMillis() }
+    val shown = ClipFilter.apply(items, filter, query)
+    Section(null) {
+        Inset {
+            SoftField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.clip_search)) })
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.settings_group_gap))) {
+                ClipFilter.entries.forEach { f -> Pill(stringResource(f.label), f == filter) { filter = f } }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.settings_group_gap))) {
+                if (selected.isEmpty()) {
+                    PillButton(onClick = { adding = true }) { Text(stringResource(R.string.clip_add_phrase)) }
+                    PillButton(enabled = shown.isNotEmpty(), onClick = { selected = shown.map { it.id } }) { Text(stringResource(R.string.clip_select_all)) }
+                } else {
+                    PillButton(onClick = { history.delete(selected); selected = emptyList() }, tone = ButtonTone.DANGER) {
+                        Text(pluralStringResource(R.plurals.clip_delete_selected, selected.size, selected.size))
+                    }
+                    PillButton(onClick = { selected = emptyList() }) { Text(stringResource(R.string.clip_cancel)) }
+                }
+            }
+        }
+        if (shown.isEmpty()) Inset { Note(stringResource(if (items.isEmpty()) R.string.clip_empty_all else R.string.clip_none_found)) }
+        shown.forEach { clip ->
+            RowDivider()
+            ClipRow(clip, now, history, clip.id in selected, selecting = selected.isNotEmpty(),
+                toggle = { on -> selected = if (on) selected + clip.id else selected - clip.id },
+                open = { editing = clip.id })
+        }
+    }
+    editing?.let { id -> items.firstOrNull { it.id == id }?.let { ClipDialog(it, history) { editing = null } } ?: run { editing = null } }
+    if (adding) PhraseDialog(history) { adding = false }
+}
+
+/** Draws one item: selection box, thumbnail or up to three lines of text, its tag, age and pin. */
+@Composable
+private fun ClipRow(
+    clip: Clip,
+    now: Long,
+    history: ClipboardHistory,
+    checked: Boolean,
+    selecting: Boolean,
+    toggle: (Boolean) -> Unit,
+    open: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = dimensionResource(R.dimen.settings_row_min))
+            .pressRow { if (selecting) toggle(!checked) else open() }
+            .padding(start = cardPad - 8.dp, end = cardPad, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        GlassCheck(checked, toggle)
+        Spacer(Modifier.width(4.dp))
+        clip.image?.let { img ->
+            val thumbDp = dimensionResource(R.dimen.clip_settings_thumb)
+            val thumbPx = with(LocalDensity.current) { thumbDp.roundToPx() }
+            val bitmap by produceState<Bitmap?>(null, img.file, thumbPx) {
+                value = history.loadThumbnail(clip, thumbPx)
+            }
+            Box(
+                Modifier
+                    .size(thumbDp)
+                    .clip(RoundedCornerShape(dimensionResource(R.dimen.clip_thumb_radius)))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
+            ) {
+                bitmap?.let { bmp ->
+                    Image(
+                        bmp.asImageBitmap(),
+                        contentDescription = stringResource(R.string.clip_tag_image),
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
+            }
+            Spacer(Modifier.width(dimensionResource(R.dimen.settings_row_gap)))
+        }
+        Column(Modifier.weight(1f)) {
+            if (clip.image != null) {
+                Text(stringResource(R.string.clip_tag_image), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+                Note(
+                    listOfNotNull(
+                        "${clip.image.width}×${clip.image.height}",
+                        age(clip, now),
+                        if (clip.pinned) stringResource(R.string.clip_pinned) else null,
+                    ).joinToString(" · "),
+                )
+            } else {
+                Text(clip.text, style = MaterialTheme.typography.bodyLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Note(listOfNotNull(tagOf(clip)?.let { stringResource(it) }, age(clip, now), if (clip.pinned) stringResource(R.string.clip_pinned) else null).joinToString(" · "))
+            }
+        }
+    }
+}
+
+/** Names an item's category, or null for plain text. */
+@StringRes
+private fun tagOf(clip: Clip): Int? = when {
+    clip.phrase -> R.string.clip_tag_phrase
+    else -> when (clip.kind) {
+        ClipKind.TEXT -> null
+        ClipKind.LINK -> R.string.clip_tag_link
+        ClipKind.ADDRESS -> R.string.clip_tag_address
+        ClipKind.PHONE -> R.string.clip_tag_phone
+        ClipKind.CODE -> R.string.clip_tag_code
+        ClipKind.IMAGE -> R.string.clip_tag_image
+    }
+}
+
+/** Words how long ago an item was copied (as the keyboard's panel does). */
+@Composable
+private fun age(clip: Clip, now: Long): String = when (val ago = Ago.of(now, clip.timeUtcMs)) {
+    Ago.JustNow -> stringResource(R.string.clip_time_now)
+    is Ago.Minutes -> pluralStringResource(R.plurals.clip_time_minutes, ago.n, ago.n)
+    is Ago.Hours -> pluralStringResource(R.plurals.clip_time_hours, ago.n, ago.n)
+    Ago.Yesterday -> stringResource(R.string.clip_time_yesterday)
+    is Ago.Days -> pluralStringResource(R.plurals.clip_time_days, ago.n, ago.n)
+}
+
+/**
+ * Edits one item: for text, its text, pin and whether it is a quick phrase; for an image, its
+ * preview and pin.
+ * Side effects: Save applies the changes, Delete removes the item; both close the dialog.
+ */
+@Composable
+private fun ClipDialog(clip: Clip, history: ClipboardHistory, close: () -> Unit) {
+    var text by rememberSaveable(clip.id) { mutableStateOf(clip.text) }
+    var pinned by rememberSaveable(clip.id) { mutableStateOf(clip.pinned) }
+    var phrase by rememberSaveable(clip.id) { mutableStateOf(clip.phrase) }
+    GlassAlert(
+        onDismissRequest = close,
+        title = { Text(stringResource(R.string.clip_edit_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.settings_card_gap))) {
+                clip.image?.let { img ->
+                    val previewHeight = dimensionResource(R.dimen.clip_dialog_preview_height)
+                    val previewPx = with(LocalDensity.current) { 320.dp.roundToPx() }
+                    val bitmap by produceState<Bitmap?>(null, img.file, previewPx) {
+                        value = history.loadThumbnail(clip, previewPx)
+                    }
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(previewHeight)
+                            .clip(RoundedCornerShape(dimensionResource(R.dimen.clip_thumb_radius)))
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        bitmap?.let { bmp ->
+                            Image(
+                                bmp.asImageBitmap(),
+                                contentDescription = stringResource(R.string.clip_tag_image),
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Fit,
+                            )
+                        }
+                    }
+                    Note("${img.width}×${img.height} · ${img.mime}")
+                } ?: run {
+                    SoftField(text, { text = it }, Modifier.fillMaxWidth(), maxLines = 8, label = { Text(stringResource(R.string.clip_edit_text)) })
+                }
+                DialogSwitch(R.string.clip_edit_pinned, pinned) { pinned = it }
+                if (!clip.isImage) {
+                    DialogSwitch(R.string.clip_edit_phrase, phrase) { phrase = it }
+                }
+            }
+        },
+        confirmButton = {
+            PlainButton(enabled = clip.isImage || (text.isNotBlank() && text.length <= ClipboardHistory.MAX_TEXT), onClick = {
+                if (!clip.isImage && text != clip.text) history.edit(clip.id, text)
+                if (pinned != clip.pinned) history.pin(clip.id, pinned)
+                if (!clip.isImage && phrase != clip.phrase) history.setPhrase(clip.id, phrase)
+                close()
+            }) { Text(stringResource(R.string.clip_save)) }
+        },
+        dismissButton = {
+            Row {
+                PlainButton(onClick = { history.delete(clip.id); close() }) { Text(stringResource(R.string.clip_delete)) }
+                PlainButton(onClick = close) { Text(stringResource(R.string.clip_cancel)) }
+            }
+        },
+    )
+}
+
+/** Adds a quick phrase, kept until the person deletes it. */
+@Composable
+private fun PhraseDialog(history: ClipboardHistory, close: () -> Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    GlassAlert(
+        onDismissRequest = close,
+        title = { Text(stringResource(R.string.clip_add_phrase)) },
+        text = { SoftField(text, { text = it }, Modifier.fillMaxWidth(), maxLines = 8, label = { Text(stringResource(R.string.clip_edit_text)) }) },
+        confirmButton = {
+            PlainButton(enabled = text.isNotBlank() && text.length <= ClipboardHistory.MAX_TEXT, onClick = { history.addPhrase(text); close() }) {
+                Text(stringResource(R.string.clip_save))
+            }
+        },
+        dismissButton = { PlainButton(onClick = close) { Text(stringResource(R.string.clip_cancel)) } },
+    )
+}
+
+/** Draws a labelled switch inside a dialog. */
+@Composable
+private fun DialogSwitch(@StringRes label: Int, checked: Boolean, change: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        GlassSwitch(checked, change)
+    }
+}
+
+/**
+ * Draws the apps in whose fields nothing is kept (`clipboard.excluded_apps`), each with Remove,
+ * and how to add one (the keyboard's clipboard panel, while typing in that app).
+ */
+@Composable
+internal fun AppsSection(settings: Settings, store: SettingsStore) {
+    val context = LocalContext.current
+    val apps = settings.clipboard.excludedApps.sorted()
+    Section(stringResource(R.string.clip_apps_section)) {
+        Inset {
+            Note(stringResource(R.string.clip_apps_desc))
+            if (apps.isEmpty()) Note(stringResource(R.string.clip_apps_none))
+        }
+        apps.forEach { pkg ->
+            val label = remember(pkg) {
+                runCatching { context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrNull()
+            }
+            RowDivider()
+            BaseRow(label ?: pkg, pkg.takeIf { label != null }) {
+                PlainButton(onClick = { store.set { it.copy(clipboard = it.clipboard.copy(excludedApps = it.clipboard.excludedApps - pkg)) } }) {
+                    Text(stringResource(R.string.clip_apps_remove))
+                }
+            }
+        }
+    }
+}

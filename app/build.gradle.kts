@@ -1,0 +1,409 @@
+import java.util.Properties
+import javax.inject.Inject
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+}
+
+// Release signing reads the ignored key.properties at the repository root (storeFile,
+// storePassword, keyAlias, keyPassword). Without it, assembleRelease still builds but leaves the
+// APK unsigned rather than falling back to the debug key.
+val keyProperties = rootProject.file("key.properties").takeIf { it.exists() }?.let { file ->
+    Properties().apply { file.inputStream().use(::load) }
+}
+
+android {
+    namespace = "com.yuanzhe.kotomo"
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+    buildToolsVersion = "37.0.0"
+    ndkVersion = "30.0.16248370"
+
+    defaultConfig {
+        // 新签名使用独立包名，与旧版汐语共存。保持 Kotlin 和 JNI 的命名空间。
+        applicationId = "com.yuanzhe.kotomo.xiyu"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 32
+        versionName = "0.0.2"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        externalNativeBuild {
+            cmake {
+                arguments += listOf("-DANDROID_STL=c++_static")
+                abiFilters += "arm64-v8a"
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("../core/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
+    // The English dictionary and the cross-language lexicon are memory-mapped straight from the
+    // APK, so they must stay uncompressed; the voice models compress poorly and load faster as is.
+    androidResources { noCompress += listOf("dict", "klx", "onnx") }
+
+    // Mozc is built by scripts/build-mozc.sh (x86_64 Linux or macOS), which puts the libraries and
+    // data into build/mozc-prebuilt and compares them with the hashes in build-lock.json. Without
+    // them Japanese mode has no conversion; KOTOMO_REQUIRE_MOZC=1 makes their absence an error,
+    // so a release never ships without them.
+    val mozcPrebuilt = rootProject.layout.projectDirectory.dir("build/mozc-prebuilt").asFile
+    if (mozcPrebuilt.resolve("assets/mozc.data").isFile) {
+        sourceSets["main"].jniLibs.directories += mozcPrebuilt.resolve("jniLibs").path
+        sourceSets["main"].assets.directories += mozcPrebuilt.resolve("assets").path
+    } else {
+        check(providers.environmentVariable("KOTOMO_REQUIRE_MOZC").orNull != "1") {
+            "no prebuilt Mozc in $mozcPrebuilt; run scripts/build-mozc.sh --abi arm64-v8a --abi x86_64"
+        }
+        logger.warn("app: no prebuilt Mozc; Japanese mode will not convert")
+    }
+
+    // Bundled voice typing (sherpa-onnx with Fun-ASR-Nano for Chinese, English and Japanese, and Silero VAD) is
+    // fetched by scripts/fetch-voice.sh into build/voice-prebuilt. Without it voice typing uses
+    // only Android's on-device recognizer, as before.
+    val voicePrebuilt = rootProject.layout.projectDirectory.dir("build/voice-prebuilt").asFile
+    if (voicePrebuilt.resolve("assets/voice/silero_vad.onnx").isFile) {
+        sourceSets["main"].jniLibs.directories += voicePrebuilt.resolve("jniLibs").path
+        sourceSets["main"].assets.directories += voicePrebuilt.resolve("assets").path
+    } else {
+        logger.warn("app: no bundled voice model; run scripts/fetch-voice.sh for offline Chinese voice typing")
+    }
+
+    // The writing assistant's offline model runtime (llama.cpp, see scripts/build-llm.sh) is built
+    // into build/llm-prebuilt; the model is downloaded by the app. Without it the assistant uses
+    // Gemini Nano only, where the phone has it.
+    val llmPrebuilt = rootProject.layout.projectDirectory.dir("build/llm-prebuilt").asFile
+    if (llmPrebuilt.resolve("jniLibs").isDirectory) {
+        sourceSets["main"].jniLibs.directories += llmPrebuilt.resolve("jniLibs").path
+    } else {
+        logger.warn("app: no offline writing model runtime; run scripts/build-llm.sh for Chinese writing help")
+    }
+
+    // The bundled Japanese word list (mozcdic-ut, see scripts/build-ja-userdict.sh) is a Mozc user
+    // dictionary installed into Mozc's profile; without it Japanese uses Mozc's own dictionary only.
+    val jaUserDict = rootProject.layout.projectDirectory.dir("build/ja-userdict").asFile
+    if (jaUserDict.resolve("assets/mozc/user_dictionary.db").isFile) {
+        sourceSets["main"].assets.directories += jaUserDict.resolve("assets").path
+    }
+
+    // What only a private build carries, put into build/private-assets by hand (see MOD-BUILD.md):
+    // the sealed online-model preset (ai/remote_preset.bin).
+    val privateAssets = rootProject.layout.projectDirectory.dir("build/private-assets").asFile
+    if (privateAssets.isDirectory) sourceSets["main"].assets.directories += privateAssets.path
+
+    signingConfigs {
+        if (keyProperties != null) {
+            create("release") {
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
+    // Native libraries are stored compressed (the installer unpacks them): about 3 MB less to
+    // download, at the cost of unpacked copies on the phone.
+    packaging { jniLibs { useLegacyPackaging = true } }
+
+    // Kotomo Mod is for phones only: one APK with arm64-v8a.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a")
+            isUniversalApk = false
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    // The English engine's native code logs through android.util.Log; in a corpus run the stub
+    // android.jar returns defaults instead of throwing (ordinary unit tests keep the strict stubs).
+    testOptions {
+        unitTests.isReturnDefaultValues = providers.environmentVariable("KOTOMO_CORPUS").orNull == "1"
+    }
+}
+
+/**
+ * Builds the English dictionary asset with tool/BuildEnglishDict.java (pinned, hash-checked inputs
+ * under .deps/).
+ * Notes: runs from the repository root because the tool resolves .deps/ there; the output is
+ * build output and never committed.
+ */
+abstract class EnglishDictTask : DefaultTask() {
+    @get:InputFile abstract val tool: RegularFileProperty
+    @get:Internal abstract val root: DirectoryProperty
+    /** The asset as already built; used as it is when it is there, so its sources need no download. */
+    @get:InputFiles abstract val ready: ConfigurableFileCollection
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+    @get:Inject abstract val exec: ExecOperations
+
+    @TaskAction
+    fun build() {
+        val built = ready.files.firstOrNull { it.isFile }
+        if (built != null) {
+            built.copyTo(outputDir.file("main_en_us.dict").get().asFile, overwrite = true)
+            return
+        }
+        val java = File(System.getProperty("java.home"), "bin/java").path
+        exec.exec {
+            workingDir = root.get().asFile
+            commandLine(java, tool.get().asFile.path, outputDir.file("main_en_us.dict").get().asFile.path)
+        }
+    }
+}
+
+val englishDict = tasks.register<EnglishDictTask>("englishDict") {
+    tool = rootProject.layout.projectDirectory.file("tool/BuildEnglishDict.java")
+    root = rootProject.layout.projectDirectory
+    ready.from(rootProject.layout.projectDirectory.file("build/lexicon/english/main_en_us.dict"))
+    outputDir = layout.buildDirectory.dir("generated/dict")
+}
+
+/**
+ * Builds the emoji asset (`emoji.tsv`: groups, skin-tone variants, keyword keys) with
+ * lexicon/EmojiData.java from pinned, hash-checked Unicode, CLDR, Unihan, CC-CEDICT and Mozc data
+ * under .deps/.
+ * Notes: runs from the repository root because the tool resolves .deps/ there; the output is
+ * build output and never committed.
+ */
+abstract class EmojiDataTask : DefaultTask() {
+    @get:InputFile abstract val tool: RegularFileProperty
+    @get:Internal abstract val root: DirectoryProperty
+    /** The asset as already built; used as it is when it is there, so its sources need no download. */
+    @get:InputFiles abstract val ready: ConfigurableFileCollection
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+    @get:Inject abstract val exec: ExecOperations
+
+    @TaskAction
+    fun build() {
+        val built = ready.files.firstOrNull { it.isFile }
+        if (built != null) {
+            built.copyTo(outputDir.file("emoji.tsv").get().asFile, overwrite = true)
+            return
+        }
+        val java = File(System.getProperty("java.home"), "bin/java").path
+        exec.exec {
+            workingDir = root.get().asFile
+            commandLine(java, tool.get().asFile.path, outputDir.file("emoji.tsv").get().asFile.path)
+        }
+    }
+}
+
+val emojiData = tasks.register<EmojiDataTask>("emojiData") {
+    tool = rootProject.layout.projectDirectory.file("lexicon/EmojiData.java")
+    root = rootProject.layout.projectDirectory
+    ready.from(rootProject.layout.projectDirectory.file("build/emoji/emoji.tsv"))
+    outputDir = layout.buildDirectory.dir("generated/emoji")
+}
+
+/**
+ * Puts the LLM dictionary prompt (lexicon/llm-dictionary-prompt.txt, PLAN appendix B) into the
+ * assets, where the dictionary settings read it for their Copy button.
+ * Notes: the file in lexicon/ is the only copy; nothing under res/ duplicates it.
+ */
+abstract class PromptTask : DefaultTask() {
+    @get:InputFile abstract val prompt: RegularFileProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+    @get:Inject abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun copy() {
+        files.sync {
+            from(prompt)
+            into(outputDir)
+        }
+    }
+}
+
+val llmPrompt = tasks.register<PromptTask>("llmPrompt") {
+    prompt = rootProject.layout.projectDirectory.file("lexicon/llm-dictionary-prompt.txt")
+    outputDir = layout.buildDirectory.dir("generated/prompt")
+}
+
+/**
+ * Puts the compiled cross-language lexicon (build/lexicon/cross.klx, doc/en-us/lexicon-format.md)
+ * into the assets, where Mixed mode maps it in place.
+ * Notes: the file comes from kotomo_lexicon_compile on the host. Without it the app builds with
+ * no cross-language conversion; with KOTOMO_REQUIRE_LEXICON set its absence fails the build, so a
+ * release never ships without it. Build output, never committed.
+ */
+abstract class LexiconTask : DefaultTask() {
+    @get:Internal abstract val compiled: RegularFileProperty
+    @get:Input abstract val require: Property<Boolean>
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+    @get:Inject abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun copy() {
+        val file = compiled.get().asFile
+        check(file.isFile || !require.get()) { "no compiled lexicon at $file; see doc/en-us/lexicon-format.md" }
+        if (!file.isFile) logger.warn("crossLexicon: no compiled lexicon; Mixed mode will offer no cross-language words")
+        files.sync {
+            if (file.isFile) from(file)
+            into(outputDir)
+        }
+    }
+}
+
+val crossLexicon = tasks.register<LexiconTask>("crossLexicon") {
+    compiled = rootProject.layout.projectDirectory.file("build/lexicon/cross.klx")
+    require = providers.environmentVariable("KOTOMO_REQUIRE_LEXICON").map { it == "1" }.orElse(false)
+    outputDir = layout.buildDirectory.dir("generated/lexicon")
+    // The compiled file is rebuilt outside Gradle; the sync copies only when it changed.
+    outputs.upToDateWhen { false }
+}
+
+/**
+ * 把 Mitsu 的四个模型、热词读音表和 SHA-256 清单放进 assets/mitsu，把词表来源的声明放进 assets/mitsu/notices。
+ * Notes: 手机第一次打开时按清单校验并复制出来（ime/ContextData.kt）。
+ */
+abstract class MitsuDataTask : DefaultTask() {
+    @get:InputDirectory abstract val data: DirectoryProperty
+    @get:InputDirectory abstract val notices: DirectoryProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+    @get:Inject abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun copy() {
+        files.sync {
+            from(data) { include("lex.bin", "rank.bin", "sentence.bin", "context.bin", "readings.tsv", "mitsu.sha256") }
+            from(notices) { into("notices") }
+            into(outputDir.dir("mitsu"))
+        }
+    }
+}
+
+val mitsuData = tasks.register<MitsuDataTask>("mitsuData") {
+    data = rootProject.layout.projectDirectory.dir("third_party/mitsu/assets")
+    notices = rootProject.layout.projectDirectory.dir("third_party/mitsu/notices")
+    outputDir = layout.buildDirectory.dir("generated/mitsu")
+}
+/**
+ * Puts librime's data into the assets under `rime/`: the prebuilt data from
+ * scripts/prebuild-rime.sh (staged data plus the compiled `build/`) when it exists, otherwise only
+ * the staged text data from core/rime/stage-data.cmake, which the phone then compiles itself.
+ * Notes: prebuilding needs a Linux host (CI, or WSL on Windows); with KOTOMO_REQUIRE_RIME_PREBUILT
+ * set (CI) a missing prebuild fails the build instead of shipping uncompiled data.
+ */
+abstract class RimeDataTask : DefaultTask() {
+    @get:InputFile abstract val script: RegularFileProperty
+    @get:InputFile abstract val cmake: RegularFileProperty
+    @get:Internal abstract val root: DirectoryProperty
+    @get:Internal abstract val prebuilt: DirectoryProperty
+    @get:Input abstract val requirePrebuilt: Property<Boolean>
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+    @get:Inject abstract val exec: ExecOperations
+    @get:Inject abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun stage() {
+        val compiled = prebuilt.get().asFile
+        if (compiled.resolve("build/default.yaml").isFile) {
+            files.sync {
+                from(compiled)
+                into(outputDir.dir("rime"))
+                // The compiled build/ replaces these sources on the phone; they are only read when
+                // the data is compiled again, which prebuilt data never needs (about 10 MB). The
+                // compiled stroke data (about 9.4 MB) stays: it serves the stroke lookup that u
+                // starts in Chinese mode (PLAN §10.4, librime's backquote reverse lookup).
+                exclude("essay.txt", "*.dict.yaml", "stroke.schema.yaml")
+            }
+            return
+        }
+        check(!requirePrebuilt.get()) { "no prebuilt librime data in $compiled; run scripts/prebuild-rime.sh" }
+        logger.warn("rimeData: no prebuilt librime data; the phone will compile it on first use")
+        files.delete { delete(outputDir.dir("rime")) }
+        exec.exec {
+            commandLine(
+                cmake.get().asFile.path,
+                "-DKOTOMO_ROOT=${root.get().asFile.path}",
+                "-DOUT=${outputDir.dir("rime").get().asFile.path}",
+                "-P", script.get().asFile.path,
+            )
+        }
+    }
+}
+
+val rimeData = tasks.register<RimeDataTask>("rimeData") {
+    script = rootProject.layout.projectDirectory.file("core/rime/stage-data.cmake")
+    cmake = androidComponents.sdkComponents.sdkDirectory.map {
+        it.file("cmake/3.22.1/bin/" + if (System.getProperty("os.name").startsWith("Windows")) "cmake.exe" else "cmake")
+    }
+    root = rootProject.layout.projectDirectory
+    prebuilt = rootProject.layout.projectDirectory.dir("build/rime-prebuilt")
+    requirePrebuilt = providers.environmentVariable("KOTOMO_REQUIRE_RIME_PREBUILT").map { it == "1" }.orElse(false)
+    outputDir = layout.buildDirectory.dir("generated/rime")
+    // The staged data follows the submodules; the script rewrites only changed files, so it always runs.
+    outputs.upToDateWhen { false }
+}
+
+// The conversion corpus (tests/conversion/run.sh) sets KOTOMO_CORPUS=1: the unit-test JVM then
+// loads the host engine libraries built under build/, and ConversionCorpusTest, FuzzyRimeTest,
+// DictionaryRimeTest and DictionaryPacksTest run instead of being skipped.
+if (providers.environmentVariable("KOTOMO_CORPUS").orNull == "1") {
+    val root = rootProject.layout.projectDirectory.asFile
+    val libraries = listOf("build/host/rime", "build/host/english", "build/mozc/out/host", "build/host/mixed")
+        .joinToString(File.pathSeparator) { root.resolve(it).path }
+    tasks.withType<Test>().configureEach {
+        systemProperty("java.library.path", libraries)
+        systemProperty("kotomo.corpus.root", root.path)
+        // KOTOMO_PACKS=1 also converts the pinned dictionary sources (DictionaryPacksTest), which needs a larger heap.
+        if (providers.environmentVariable("KOTOMO_PACKS").orNull == "1") {
+            systemProperty("kotomo.packs", "1")
+            maxHeapSize = "4g"
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(englishDict, EnglishDictTask::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(rimeData, RimeDataTask::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(emojiData, EmojiDataTask::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(llmPrompt, PromptTask::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(crossLexicon, LexiconTask::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(mitsuData, MitsuDataTask::outputDir)
+    }
+}
+
+dependencies {
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.customview)
+    implementation(libs.androidx.autofill)
+    implementation(libs.mlkit.genai.proofreading)
+    implementation(libs.mlkit.genai.rewriting)
+    implementation(libs.mlkit.translate)
+    implementation(libs.mlkit.digital.ink)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.savedstate.ktx)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.window)
+    implementation(libs.androidx.window.core)
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.uiautomator)
+}

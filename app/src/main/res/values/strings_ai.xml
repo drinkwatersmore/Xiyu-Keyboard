@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The AI writing help screen. -->
+    <string name="ai_title">Writing help</string>
+    <string name="ai_original">Your text</string>
+    <string name="ai_language">Language</string>
+    <string name="ai_lang_english">English</string>
+    <string name="ai_lang_japanese">日本語</string>
+    <string name="ai_action">What to do</string>
+    <string name="ai_action_proofread">Proofread</string>
+    <string name="ai_action_rephrase">Rephrase</string>
+    <string name="ai_action_professional">More formal</string>
+    <string name="ai_action_friendly">Friendlier</string>
+    <string name="ai_action_elaborate">Longer</string>
+    <string name="ai_action_shorten">Shorter</string>
+    <string name="ai_pick">Choose what to do. Nothing runs until you do.</string>
+    <string name="ai_working">Working on it…</string>
+    <string name="ai_download_desc">This needs a Gemini Nano model on your device. Android downloads it from Google; your text is not sent and stays on this device.</string>
+    <string name="ai_download">Download</string>
+    <string name="ai_downloading">Downloading the model…</string>
+    <string name="ai_suggestions">Suggestions</string>
+    <string name="ai_no_change">Nothing to change.</string>
+    <string name="ai_replace">Replace</string>
+    <string name="ai_copy">Copy</string>
+    <string name="ai_copied">Copied</string>
+    <string name="ai_cancel">Cancel</string>
+    <string name="ai_retry">Try again</string>
+    <string name="ai_footer">Runs on this phone: with the offline writing model, or with Gemini Nano where Android has it. Your text replaces nothing until you tap Replace, and the keyboard offers Undo afterwards.</string>
+    <string name="ai_fail_unavailable">The writing assistant cannot run on this device. Every typing feature still works.</string>
+    <string name="ai_fail_background">AI runs only while this screen is open.</string>
+    <string name="ai_fail_busy">The AI is busy. Try again in a moment.</string>
+    <string name="ai_fail_quota">Android paused AI for 汐语 to save battery. Try again later.</string>
+    <string name="ai_fail_too_long">This text is too long. Select a shorter part.</string>
+    <string name="ai_fail_filtered">The AI did not work on this text.</string>
+    <string name="ai_fail_failed">Something went wrong. Try again.</string>
+
+    <!-- Keyboard notices for the AI button. -->
+    <string name="ai_off_notice">Turn on writing help in 汐语 settings</string>
+    <string name="ai_not_here">Writing help is off in this field</string>
+    <string name="ai_empty">Type or select some text first</string>
+    <string name="ai_select_shorter">Select a shorter part</string>
+    <string name="ai_chinese">The writing assistant is not in this build</string>
+    <string name="ai_replaced">Replaced</string>
+    <string name="ai_undo">↶ Undo</string>
+    <string name="ai_undone">Restored</string>
+    <string name="ai_changed_copied">The text changed, so the suggestion was copied</string>
+
+    <!-- Settings: the AI page. -->
+    <string name="ai_note_how">Tap the AI button to work on the selected text, or the whole field. You see the suggestions first; your text changes only when you tap Replace, and Undo restores it.</string>
+    <string name="ai_note_device">It runs on this phone: with an offline model (Qwen3-4B, downloaded once when you ask, about 2.5 GB), or with Gemini Nano through Android\'s AICore where the phone has it. 汐语 sends your text nowhere.</string>
+    <string name="ai_note_fields">Writing help never runs in password fields, in fields that ask not to be learned from, or in incognito mode.</string>
+    <string name="ai_note_languages">Proofreading and rewriting work in Chinese, Japanese and English; pick another language to have the result written in it.</string>
+
+    <!-- Translation (the keyboard's translate panel and the AI page). -->
+    <string name="translate_from">From</string>
+    <string name="translate_to">To</string>
+    <string name="translate_lang_chinese">中文</string>
+    <string name="translate_back">Back</string>
+    <string name="translate_download_notice">Translating needs language models on this device. They come from Google (ML Kit), about 30 MB per language. Your text is not sent: it is translated on this device.</string>
+    <string name="translate_downloading">Downloading the language models…</string>
+    <string name="translate_fail_download">The language models could not be downloaded. Check the connection and try again.</string>
+    <string name="translate_fail">This text could not be translated.</string>
+    <string name="ai_note_translate">Translate (on the toolbar) translates between Chinese, English and Japanese on this device with ML Kit. Its language models are downloaded from Google only when you tap Download; Chinese comes out in Simplified characters, and Chinese ↔ Japanese goes through English.</string>
+    <string name="use_mlkit">Writing help, translation and handwriting on the device</string>
+    <string name="translate_models">Translation models</string>
+    <string name="translate_models_none">No language models downloaded</string>
+    <string name="translate_models_delete">Delete</string>
+    <string name="translate_models_desc">%1$s · on this device</string>
+    <string name="translate_clear">Clear the text</string>
+    <string name="translate_type_here">Type or edit the text to translate here</string>
+    <string name="translate_result_here">The translation appears here</string>
+    <string name="ai_lang_chinese">中文</string>
+    <string name="ai_local_download_desc">Proofreading and rewriting run on this phone with an offline model (Qwen3-4B; Chinese, Japanese and English). Download it once: about 2.5 GB, from Hugging Face. Your text never leaves the phone.</string>
+    <string name="ai_regenerate">Another version</string>
+    <string name="ai_local_loading">Loading the model…</string>
+    <string name="ai_writing">Writing…</string>
+    <string name="remote_section">Online model (your API key)</string>
+    <string name="remote_note">Use a model you pay for in place of the ones on this phone: any service with the OpenAI chat API. Tap a service, paste its API key, pick a model. What you switch on below is then sent to that service: the text you rewrite or translate, and what voice typing heard with the text before it. Never from password fields or incognito.</string>
+    <string name="remote_url">API address (base URL)</string>
+    <string name="remote_key">API key</string>
+    <string name="remote_key_saved">API key saved (type to replace)</string>
+    <string name="remote_model">Model</string>
+    <string name="remote_models">Models</string>
+    <string name="remote_test">Test</string>
+    <string name="remote_forget_key">Forget key</string>
+    <string name="remote_ok">Works:</string>
+    <string name="remote_failed">Failed:</string>
+    <string name="remote_no_key">Set the address, the model and the key first.</string>
+    <string name="remote_cancelled">Stopped.</string>
+    <string name="remote_https_only">The address must start with https://.</string>
+    <string name="remote_bad_address">This is not a valid address. Check it for spaces or a missing host name.</string>
+    <string name="remote_no_connection">Couldn\'t reach the service. Check the address and the network.</string>
+    <string name="remote_writing">Use it for the writing assistant</string>
+    <string name="remote_writing_desc">Proofreading and rewriting go to the online model instead of the phone\'s.</string>
+    <string name="remote_translate">Use it to translate</string>
+    <string name="remote_translate_desc">The translate card asks the online model instead of the phone\'s translation models.</string>
+    <string name="remote_preset_password">Password for the built-in setup</string>
+    <string name="remote_preset_unlock">Unlock</string>
+    <string name="remote_preset_wrong">Wrong password: fill in the service below by hand.</string>
+    <string name="remote_preset_done">Set up:</string>
+    <string name="translate_working">Translating…</string>
+    <string name="remote_voice">For voice typing</string>
+    <string name="remote_voice_desc">Fixes misheard words and punctuation after you speak. Only the text is sent; the speech stays on the phone.</string>
+    <string name="writing_needs_model">Connect an online model above (Settings › Writing help), or download the offline model (about 2.5 GB). Your text is sent nowhere until you tap an action.</string>
+    <string name="writing_unavailable">No model for the writing assistant yet: connect an online model in Settings › Writing help.</string>
+</resources>

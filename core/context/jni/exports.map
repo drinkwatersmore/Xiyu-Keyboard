@@ -1,0 +1,7 @@
+/* libkotomo_context.so 只导出自己的 JNI 入口。Mitsu 的符号全部隐藏，不与其他引擎冲突。 */
+{
+  global:
+    Java_com_yuanzhe_kotomo_engine_ContextOrder_*;
+  local:
+    *;
+};

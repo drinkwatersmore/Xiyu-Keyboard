@@ -1,0 +1,111 @@
+# Kotomo privacy policy
+
+Kotomo is an input method (keyboard) for Chinese, English and Japanese. This policy describes what
+the app stores, learns and sends, as built. It changes in the same commit as anything that changes
+those (AGENTS.md, "Documentation maintenance").
+
+## In short
+
+- Typing works offline, and what you type is never sent over the network. The app holds the
+  internet permission, which the ML Kit library for on-device AI declares (Google's ML Kit may send
+  its own diagnostic data, such as app name and version, identifiers and sizes, when writing help
+  or translation runs; Kotomo adds no text to it); Kotomo itself uses the
+  network only for dictionary downloads you start, after a notice before the first one (see
+  "Downloaded dictionaries"), and ML Kit downloads translation and handwriting models from Google
+  only when you tap Download in the translate or handwriting panel. Voice typing uses the microphone
+  only while you have tapped it, through Android's on-device speech recognition.
+- What you type stays on your device. Kotomo has no analytics, no advertising, no crash upload and
+  no account.
+- In password fields, in fields that ask not to be learned from, and in incognito mode, Kotomo
+  learns nothing and keeps no history.
+
+## What Kotomo keeps on the device
+
+All of it lives in the app's private storage, which other apps cannot read; Android's cloud backup
+and device-to-device transfer are turned off for it.
+
+| Data | Why | Where it is not kept |
+|---|---|---|
+| Your settings | So the keyboard behaves as you chose | — |
+| Chinese learning data (librime's user dictionary: words and how often you chose them) | Better candidates over time | Sensitive fields, incognito mode |
+| Mixed mode's learned readings: the letters you typed and the candidate you chose for them, how often and when; listed on Settings → Privacy → See what was learned, where each can be ranked lower, hidden, kept first or deleted; emptied by Clear learning data; fades with time, recent use by half every 3 days and lasting use every 90 days; kept in a file in the app's private storage, encrypted with a key kept in Android's keystore if you turn on Settings → Privacy → Encrypt what was learned (off by default); you can export it to a file you choose, which is not encrypted, and import such a file | The reading you chose comes first next time | Password fields, fields that ask not to be learned from, incognito mode (nothing is recorded there, and what was learned is not used there) |
+| Next words: which text you chose right after which, and how often (up to 4000 pairs); emptied by Clear learning data; kept in the app's private storage, encrypted together with the learned readings when that is on | Offering what may come next | Sensitive fields, fields whose hint names a secret, incognito mode |
+| Optional personal model training (off by default). Up to 50,000 encrypted comparisons with hashed spelling, language, candidate and adjacent text features, order and sequence. The phone trains while charging and idle. Samples and weights stay out of backups and sync. Turning it off pauses use. Clear learning data deletes both and the rollback copy. | Learn which candidates you choose in context on this device | Private or sensitive fields, non-text fields, incognito mode, context order off |
+| Context ranking choices, up to 224 spellings with candidate words and weights for hashed context features. Stored only on this device, always encrypted with Android Keystore. Clear learning data removes them. | Reorder candidates after an explicit choice | Context ordering off, private or sensitive fields, incognito mode |
+| The text around the cursor (Settings → Typing → Candidate bar → Order words by context, on by default): up to 48 characters before the cursor and 24 after it, read when you begin a word and held in memory only; weighed on the device | Moving the word that fits to the front | Never stored or logged; not read for this in password fields, fields that ask not to be learned from, fields whose hint names a secret, or incognito mode |
+| Clipboard history: text and images you copy while Kotomo is the keyboard, encrypted (index and image payloads separately) with a key kept in Android's keystore, removed after the retention you set (7 days by default; up to 200 items and 30 unpinned images) unless you pin it; can be turned off and cleared in the settings (turning it off keeps what is already saved until it expires or you delete it), searched, edited and deleted item by item or several at once on Settings → Privacy → See, search and edit the history, and turned off for apps you choose ("Not in this app" in the keyboard's clipboard panel). Expired items and deleted image files are removed while the keyboard runs, without waiting for its next use. Kotomo cannot tell where text or images were copied from: sensitive content copied from an app that does not mark it sensitive is kept like any other clip if you then use the keyboard in an ordinary field | Pasting text or images back into fields that support them, and the quick-paste strip for something just copied (60 s) | Password fields, fields that ask not to be learned from, incognito mode, clips that apps mark sensitive, and apps you excluded (Kotomo can only tell which app you are typing in, not where content was copied from) |
+| The time of the last clip refused in a sensitive field or incognito mode (a number only, never the text), so it is not recorded later in another field | Keeping a refusal across a restart of the keyboard | — |
+| Your dictionary: the words you add, import or make with an AI model (word, reading, priority, where it came from), the previous version of that list so a change can be undone, the switches of the dictionary page, and librime's tables made from them. Imported files are read only when you pick them and are not kept; exported files go where you save them. With password protection on (off by default), the list, its previous version and exports are encrypted with a key derived from your password, which Kotomo never stores and cannot recover; the tables the keyboard types from stay readable in the app's private storage until you tap Lock now | Your own words among the candidates | — (the words are yours; sensitive fields still learn nothing new) |
+| Recently used emoji (up to 32) and how often each was sent (up to 200 counts) | The Frequently used and Recents groups of the emoji panel | Sensitive fields, incognito mode |
+| Per app: the last input mode used there, the mode you fixed for it, the Chinese script you chose there, and whether you turned off learning there or made its fields type code (the app's package name and those choices only) | The keyboard comes back in that mode and script | Sensitive fields, incognito mode |
+| Writing help (off by default): the text you hand to it, held in memory only while its screen is open and dropped when the screen closes; runs on the device with Gemini Nano, and Android's AICore downloads the model from Google when you tap Download | Proofreading and rewriting you ask for | Never stored or logged; never in sensitive fields or incognito mode |
+| Translation (off with writing help, which is off by default): the text you translate, held only while the keyboard's translate panel is open; translated on the device by ML Kit. Its language models (about 30 MB per language) are downloaded from Google only when you tap Download under a notice that says so, and can be deleted on Settings → Writing help | Translation you ask for | Never stored or logged; never in sensitive fields or incognito mode |
+| Handwriting (the Handwriting tool): the strokes you write, held only while the keyboard's handwriting panel is open, and the 20 characters before the cursor as context; recognized on the device by ML Kit. Its models (about 20 MB per language) are downloaded from Google only when you tap Download under a notice that says so, and can be deleted on Settings → Keys and gestures | Typing by writing | Never stored or logged; not offered in password, e-mail and web-address fields |
+| Voice typing (the Voice tool): Kotomo asks for the microphone the first time you open it; after you tap the microphone, Android's on-device speech recognition (the system's own service, not Kotomo) listens until you stop or it hears the end, and Kotomo receives only the words. A missing language model is downloaded by the system's speech service only when you tap Download under a notice that says so. Kotomo never uses a recognizer that sends audio over the network | Typing by speaking | Never stored or logged; not offered in password and other sensitive fields, e-mail and web-address fields or incognito mode |
+| Emoji style (Settings → Themes): which style the keyboard's emoji panel uses, the Noto Color Emoji font if you downloaded it (from raw.githubusercontent.com, only after a notice that names it; the request carries nothing of yours), and a font you imported | Drawing emoji your way in the keyboard | — (no personal data) |
+| Backups (Settings → Backup and sync): only when you make one, a file where you save it with the parts you tick (settings, themes, your dictionary, learned readings, keyboard memory; never the clipboard), encrypted if you set a password; automatic backups, if you turn them on, go to a folder you choose, are not encrypted and keep the newest five by default. Before a restore Kotomo keeps a copy of the current data in its private storage so you can undo it | Moving to another device, undoing mistakes | — (you choose where the file goes) |
+| Sync (off by default; Settings → Backup and sync): the parts you tick (settings, themes and your dictionary by default; learned readings and keyboard memory only if you tick them; never the clipboard) go, when you sync, to a folder you chose or to your own WebDAV server over HTTPS, after a notice that names its host. The WebDAV password is kept encrypted on the device and never synced or backed up | Keeping your devices alike | Never what you type, never the clipboard |
+| Downloaded dictionaries: the words of each dictionary you downloaded, its previous version, where it came from and its license, and whether you accepted the download notice. The downloaded files are converted and then deleted | The downloaded words among the candidates | — (the files hold none of your data) |
+| Diagnostics: timings of key presses and drawing, memory use, the state of the dictionaries | The Diagnostics page, to find problems | Never what you type |
+
+Optional hot words download public lists from Baidu, Toutiao, Zhihu and Google Trends Japan every six hours. Full spellings are matched locally. No keystrokes go to these sources.
+
+Japanese conversion (Mozc) and English suggestions do not learn from what you type.
+
+## What Kotomo never does
+
+- It never sends what you type, your candidates, your composition or your clipboard anywhere.
+- It never writes what you type to a log.
+- It never shows ads or collects analytics.
+
+## Sensitive fields
+
+Password fields and fields that set `IME_FLAG_NO_PERSONALIZED_LEARNING` are sensitive: nothing
+typed in them is learned, no clipboard history is recorded, no emoji recents or per-app settings are
+kept, and writing help is not offered. Password fields also get direct typing (every key types its
+letter, with no composition or candidates); a field that only asks for no learning still converts
+Chinese and Japanese. E-mail and URL fields get direct typing too. Incognito mode (in the settings
+and the keyboard's quick settings) turns off learning and history everywhere; "Don't learn in this app"
+in the keyboard's More panel does the same for one app. Suggestions from your autofill service
+(a password manager, for example) are drawn by Android in Kotomo's bar; Kotomo never sees their text,
+and a tap fills the field without passing through the keyboard (Settings → Layout and size → Toolbar
+turns them off).
+
+## Deleting your data
+
+Settings → Privacy → Clear learning data deletes the learned words, the next words, the
+backup kept to undo a restore, the emoji history and the modes and scripts remembered per app (the modes you fixed for apps, your settings and the
+clipboard history stay; the clipboard has its own Clear). Uninstalling Kotomo, or clearing its storage in Android's app settings, removes everything listed
+above.
+
+## Downloaded dictionaries
+
+Settings → Dictionaries → Get dictionaries lists dictionaries published by their own authors
+(rime-ice, THUOCL, fcitx5-pinyin-zhwiki). Kotomo connects to the network only when you tap
+Download or Update on one of them, and only after you accepted, once, a notice that names the sites
+it connects to: `api.github.com`, `github.com` and `release-assets.githubusercontent.com` (GitHub
+releases) and `raw.githubusercontent.com` (files on GitHub). If you do not accept it, nothing is
+downloaded.
+
+- A download is an ordinary HTTPS request for a public file. It carries no identifier, no account,
+  nothing you typed, none of your words and nothing from your clipboard; like any connection, it
+  shows your IP address to the site, under GitHub's own privacy statement.
+- Files from GitHub releases are checked against the checksum GitHub publishes for them; files
+  whose source publishes no checksum are protected by the secure connection only, and the page says
+  so. Only HTTPS is used.
+- The files are converted on the device and deleted; the words stay until you remove the
+  dictionary. Downloads run in the background and can be cancelled; a failed or cancelled download
+  changes nothing.
+
+## Sync
+
+Kotomo connects to a sync server only if you set up WebDAV sync, only to the host you confirmed,
+and only over HTTPS, when you tap Sync now or once a day if you turned that on. It sends the synced
+parts' files and a small lock file naming a random id of this device, with your user name and
+password for that server; it never sends what you type or the clipboard. Folder sync writes into a
+folder you chose; whatever app syncs that folder handles it from there.
+
+## Contact
+
+Kotomo is open source under GPL-3.0. Questions and reports go to the project's public issue
+tracker.

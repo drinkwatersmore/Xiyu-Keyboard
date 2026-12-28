@@ -1,0 +1,82 @@
+Xiyu 0.7.0: train ranking only, signal acceptance and invalidate stale undo.
+--- a/engine.cpp
++++ b/engine.cpp
+@@ -1,6 +1,6 @@
+ /**
+  * [INPUT]: 共享模型、宿主候选、选词和历史。
+- * [OUTPUT]: Engine 重排、学习、撤销、快照和原译码。
++ * [OUTPUT]: 汐语仅训练排序表。无效训练和输入重置撤销上次凭据。
+  * [POS]: 引擎实例串行化访问。只有译码加载扩展词库。
+  * [PROTOCOL]: Update this header on change, then check AGENTS.md
+  */
+@@ -81,8 +81,7 @@
+     SentenceModel::Plan plan;
+     std::mutex mu;
+     Memory memory;
+-    struct Undo {Adaptive::Delta pref;std::optional<Memory::Delta> mem;};
+-    std::optional<Undo> undo;
++    std::optional<Adaptive::Delta> undo;
+     std::optional<PairTable> pairs;
+     string directory;
+     Adaptive preferences;
+@@ -676,24 +675,19 @@
+ bool Engine::undoLastSelection(){
+     std::lock_guard lock(p->mu);
+     if(!p->undo)return false;
+-    auto& u=*p->undo;
+-    p->preferences.undo(std::move(u.pref));
+-    if(u.mem)p->memory.undo(std::move(*u.mem));
++    p->preferences.undo(std::move(*p->undo));
+     p->undo.reset();return true;
+ }
+-void Engine::trainSelection(SV raw,SV chosen,SV competitor,SV left,SV right,bool prediction){
++bool Engine::trainSelection(SV raw,SV chosen,SV competitor,SV left,SV right,bool prediction){
++    std::lock_guard lock(p->mu);
++    p->undo.reset();
+     auto safe=[](SV s){return clean(s)&&s.find_first_of("0123456789@:/\\")==SV::npos;};
+-    if(!safe(chosen)||(!prediction&&(!safe(raw)||raw.size()>128||raw.starts_with("~"))))return;
+-    std::lock_guard lock(p->mu);
++    if(chosen==competitor||!safe(chosen)||(!prediction&&(!safe(raw)||raw.size()>128||raw.starts_with("~"))))return false;
+     auto key=prediction?string("~prediction"):normalized(raw);
+-    if(chosen==competitor)return;
+-    p->undo.emplace(Impl::Undo{p->preferences.checkpoint(key),{}});
+-    if(!prediction)p->undo->mem=p->memory.checkpoint(key);
++    auto before=p->preferences.checkpoint(key);
+     p->preferences.train(p->encoder,key,string(chosen),safe(competitor)?string(competitor):"",left,right);
+-    if(prediction)return;
+-    // Retain the selected form even when it disappears from a downloaded list.
+-    auto& count=p->memory.touch(key).touch(string(chosen));
+-    if(!count)count=1;
++    p->undo.emplace(std::move(before));
++    return true;
+ }
+ void Engine::learn(SV raw,SV chosen){
+     if(!clean(raw)||!clean(chosen)||raw.size()>128)return;
+@@ -716,7 +710,7 @@
+     if(out.size()>limit)out.resize(limit);
+     return out;
+ }
+-void Engine::resetInput(){std::lock_guard lock(p->mu);p->releaseInput();}
++void Engine::resetInput(){std::lock_guard lock(p->mu);p->undo.reset();p->releaseInput();}
+ bool Engine::forgetSentence(SV text){
+     std::lock_guard lock(p->mu);
+     p->undo.reset();
+--- a/mitsu.hpp
++++ b/mitsu.hpp
+@@ -1,6 +1,6 @@
+ /**
+  * [INPUT]: 宿主候选与已确认的选择。
+- * [OUTPUT]: Engine、RankScore 和输入会话。
++ * [OUTPUT]: 汐语重排专用接口。训练返回是否创建撤销点。
+  * [POS]: 宿主调用的 C++20 公共接口。
+  * [PROTOCOL]: Update this header on change, then check AGENTS.md
+  */
+@@ -36,7 +36,7 @@
+     std::vector<Candidate> suggest(std::string_view raw,std::string_view left={},Options options={},std::string_view right={});
+     // Call only after explicit selection in a non-sensitive field. Never stores left context.
+     // Pass only confirmed explicit choices. The competitor must cover the same span.
+-    void trainSelection(std::string_view raw,std::string_view chosen,std::string_view competitor,
++    bool trainSelection(std::string_view raw,std::string_view chosen,std::string_view competitor,
+             std::string_view left={},std::string_view right={},bool prediction=false);
+     // Permutation of caller-owned indices, retaining ties, duplicates and unknown words.
+     std::vector<unsigned> rerank(std::string_view raw,const std::vector<std::string>& words,

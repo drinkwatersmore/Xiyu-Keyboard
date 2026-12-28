@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">xiyu</string>
+    <string name="mode_badge_mixed" translatable="false">混</string>
+    <string name="mode_badge_chinese" translatable="false">中</string>
+    <string name="mode_badge_japanese" translatable="false">日</string>
+    <string name="mode_badge_english" translatable="false">EN</string>
+    <string name="candidate_badge_zh_ja" translatable="false">中日</string>
+
+
+    <string name="emoji_back">Back to keyboard</string>
+    <string name="emoji_recent">Recent</string>
+    <string name="emoji_frequent">Frequently used</string>
+    <string name="emoji_search">Search emoji</string>
+    <string name="emoji_search_prompt">Search emoji in English, pinyin or romaji</string>
+    <string name="emoji_recent_empty">Emoji you use show up here</string>
+    <string name="emoji_smileys">Smileys and emotions</string>
+    <string name="emoji_people">People and body</string>
+    <string name="emoji_animals">Animals and nature</string>
+    <string name="emoji_food">Food and drink</string>
+    <string name="emoji_travel">Travel and places</string>
+    <string name="emoji_activities">Activities</string>
+    <string name="emoji_objects">Objects</string>
+    <string name="emoji_symbols">Symbols</string>
+    <string name="emoji_flags">Flags</string>
+    <string name="emoji_tones">Choose a skin tone</string>
+
+    <string name="setup_title">Set up the keyboard</string>
+    <string name="setup_enable">Turn on 汐语 in the list of keyboards</string>
+    <string name="setup_enable_action">Open keyboard settings</string>
+    <string name="setup_select">Choose 汐语 as the current keyboard</string>
+    <string name="setup_select_action">Choose keyboard</string>
+    <string name="setup_done">Done</string>
+    <string name="try_password_hint">Password field (nothing is learned here)</string>
+
+    <string name="diag_title">Diagnostics</string>
+    <string name="diag_note">Measured on this device while you type. Only timings and memory are kept; nothing you type is stored.</string>
+    <string name="diag_key">Press to key drawn</string>
+    <string name="diag_candidates">Key typed to candidates drawn</string>
+    <string name="diag_engine">Engine work per key</string>
+    <string name="diag_cold">Keyboard view to first frame</string>
+    <string name="diag_compose">Emoji panel first frame</string>
+    <string name="diag_rime">Chinese engine setup</string>
+    <string name="diag_memory">Memory in use</string>
+    <string name="diag_series">p50 %1$d ms · p95 %2$d ms · max %3$d ms (n = %4$d)</string>
+    <string name="diag_ms">%1$d ms</string>
+    <string name="diag_ms_mb">%1$d ms · %2$.1f MB</string>
+    <string name="diag_mb">%1$.1f MB</string>
+    <string name="diag_none">No data yet</string>
+    <string name="diag_refresh">Refresh</string>
+    <string name="diag_clear">Clear</string>
+    <string name="diag_device">%1$s · Android %2$s · %3$s build</string>
+    <string name="build_debug">debug</string>
+    <string name="build_release">release</string>
+    <string name="about_version">Version %1$s</string>
+    <!-- Space bar labels, as on the design; each language names itself. -->
+    <string name="hold_mixed" translatable="false">混合</string>
+    <string name="hold_chinese" translatable="false">中文</string>
+    <string name="space_mixed" translatable="false">混合 · 中英日</string>
+    <string name="space_chinese" translatable="false">拼音</string>
+    <string name="space_japanese" translatable="false">日本語</string>
+    <string name="space_english" translatable="false">English</string>
+    <string name="bar_rime_preparing">Preparing the Chinese dictionary…</string>
+    <string name="bar_rime_failed">The Chinese dictionary failed. See Diagnostics.</string>
+    <string name="candidates_collapse">Back to the keyboard</string>
+    <string name="candidates_page_up">Page up</string>
+    <string name="candidates_page_down">Page down</string>
+    <string name="candidates_segments">Edit piece by piece</string>
+    <string name="diag_rime_running">Preparing…</string>
+    <string name="diag_rime_failed">Failed: %1$s</string>
+    <string name="diag_rime_partial">%1$d ms · tasks that failed: %2$s</string>
+    <string name="popup_full_width" translatable="false">全</string>
+    <string name="popup_half_width" translatable="false">半</string>
+    <string name="diag_rime_prebuilt">Prebuilt · %1$d ms to unpack</string>
+    <string name="diag_rime_check">Chinese engine check</string>
+    <string name="key_shift">Shift</string>
+    <string name="key_backspace">Delete</string>
+    <string name="key_enter">Enter</string>
+    <string name="key_space">Space, %1$s</string>
+    <string name="key_emoji">Emoji. Long-press to switch language</string>
+    <string name="key_symbols">Symbols</string>
+    <string name="key_letters">Letters</string>
+    <string name="key_caps_lock">Caps lock</string>
+    <!-- Settings app -->
+    <string name="nav_back">Back</string>
+    <string name="try_example">For example: chidai ni kai ni ikou</string>
+    <string name="page_japanese">Japanese</string>
+    <string name="page_themes">Themes</string>
+    <string name="page_dictionaries">Dictionaries</string>
+    <string name="page_privacy">Privacy</string>
+    <string name="page_clipboard">Clipboard history</string>
+    <string name="page_about">About and acknowledgements</string>
+    <string name="page_licenses">Open-source licenses</string>
+    <string name="page_sources">Data sources</string>
+    <string name="page_design">Design acknowledgements</string>
+    <!-- One-glyph badges in front of the settings rows. -->
+    <string name="mode_mixed">Mixed</string>
+    <string name="mode_chinese">Chinese</string>
+    <string name="mode_japanese">Japanese</string>
+    <string name="mode_english">English</string>
+    <string name="modes_up">Move %1$s up</string>
+    <string name="modes_down">Move %1$s down</string>
+    <string name="modes_shown">Show %1$s</string>
+    <string name="modes_unpin">Remove</string>
+    <string name="pin_title">Fix this mode here</string>
+    <string name="pin_desc">This app always starts in %1$s</string>
+    <string name="pin_not_here">Nothing is remembered in this field</string>
+    <string name="level_conservative">Conservative</string>
+    <string name="level_balanced">Balanced</string>
+    <string name="level_aggressive">Aggressive</string>
+    <string name="space_separate">Insert a break, keep typing</string>
+    <string name="space_separate_desc">Type chidai ni kai ni ikou with spaces; Enter or a tap on a candidate commits it</string>
+    <string name="space_commit">Commit the first candidate</string>
+    <string name="space_commit_desc">As in most Chinese keyboards</string>
+    <string name="space_next">Convert, then show the next candidate</string>
+    <string name="space_next_desc">As in most Japanese keyboards: each press moves on, Enter commits the one shown</string>
+    <string name="enter_shown">Commit what the field shows</string>
+    <string name="enter_shown_desc">The letters as typed</string>
+    <string name="enter_first">Commit the first candidate</string>
+    <string name="enter_first_desc">The same as tapping the first candidate</string>
+    <string name="chinese_script">Characters</string>
+    <string name="script_simplified">Simplified</string>
+    <string name="script_traditional">Traditional</string>
+    <string name="split_title">Split keyboard</string>
+    <string name="split_auto">By screen width</string>
+    <string name="split_always">Always</string>
+    <string name="split_never">Never</string>
+    <string name="value_dp">%1$d dp</string>
+    <string name="one_handed_title">One-handed mode</string>
+    <string name="one_handed_off">Off</string>
+    <string name="one_handed_left">Left hand</string>
+    <string name="one_handed_right">Right hand</string>
+    <string name="one_handed_width">One-handed width</string>
+    <string name="one_handed_note">Kept for each screen and orientation; this changes the one you are looking at. On the keyboard, drag the bar beside the keys.</string>
+    <string name="value_percent">%1$d%%</string>
+    <string name="incognito_title">Incognito mode</string>
+    <string name="incognito_desc">No learning, no history, no clipboard recording</string>
+    <string name="learning_clear_title">Learning data</string>
+    <string name="learning_clear_desc">Words and frequencies 汐语 learned from your typing, recent and frequent emoji, and the mode and script remembered in each app.</string>
+    <string name="learning_clear">Clear learning data</string>
+    <string name="learning_cleared">Cleared. 汐语 starts learning again as you type.</string>
+    <string name="learning_clear_failed">Some of what was learned could not be deleted. Try again.</string>
+    <string name="learning_clear_retry">Try again</string>
+    <string name="learning_clear_confirm_title">Clear learning data?</string>
+    <string name="learning_clear_confirm">Learned words and frequencies, emoji history and the modes remembered per app are deleted from this device. This cannot be undone. Your settings, the modes you fixed for apps, your dictionaries and the clipboard history stay.</string>
+    <string name="learning_clear_cancel">Cancel</string>
+    <string name="page_learned">Learned readings</string>
+    <string name="learned_encrypt_title">Encrypt what was learned</string>
+    <string name="learned_encrypt_desc">Keeps the learned readings in a file encrypted with a key in this device\'s keystore. Typing stays the same</string>
+    <string name="learned_export">Export</string>
+    <string name="learned_import">Import</string>
+    <string name="learned_export_note">The exported file is not encrypted: keep it somewhere safe. An import adds to what was learned here and never replaces newer learning</string>
+    <string name="learned_exported">Exported</string>
+    <string name="learned_file_failed">That file could not be read or written</string>
+    <string name="learned_import_unknown">That is not a file of learned readings</string>
+    <plurals name="learned_imported">
+    <item quantity="one">Imported %d reading</item>
+    <item quantity="other">Imported %d readings</item>
+    </plurals>
+    <string name="learned_desc">What Mixed mode learned from the candidates you chose: the letters you typed and what they became. A learned reading comes first next time. Nothing is learned in password fields, fields that ask for no learning, or incognito mode.</string>
+    <string name="learned_empty">Nothing learned yet.</string>
+    <string name="learned_demote">Rank lower</string>
+    <string name="learned_demoted">Ranked lower</string>
+    <string name="learned_block">Never offer</string>
+    <string name="learned_blocked">Never offered</string>
+    <string name="learned_pin">Keep first</string>
+    <string name="learned_pinned">Always first</string>
+    <string name="learned_reset">Reset</string>
+    <string name="learned_delete">Delete</string>
+    <string name="learned_delete_failed">Not deleted yet: it is still stored. Try again.</string>
+    <plurals name="learned_uses"><item quantity="one">Chosen %d time</item><item quantity="other">Chosen %d times</item></plurals>
+    <string name="privacy_offline">Typing works offline. Nothing you type is ever sent over the network.</string>
+    <string name="privacy_local">What you type stays on this device. There is no analytics, no advertising and no crash upload.</string>
+    <string name="privacy_sensitive">In password fields, in fields that ask not to be learned from and in incognito mode, 汐语 learns nothing and keeps no history.</string>
+    <string name="privacy_diagnostics">Diagnostics keep only timings and memory use, never what you type.</string>
+    <string name="about_license">汐语 is free software under the GNU General Public License, version 3. It is a modified version of Kotomo by YuanZhe-99 (github.com/YuanZhe-99/Kotomo), not the original app.</string>
+    <string name="about_licenses_desc">The code 汐语 is built from</string>
+    <string name="about_sources_desc">Dictionary data and its authors</string>
+    <string name="about_design_desc">Products whose interaction design inspired 汐语</string>
+    <string name="licenses_note">Each component keeps its own license. Tap one to open its project page.</string>
+    <string name="license_open">Read the license</string>
+    <string name="sources_note">Dictionary data keeps the license of its source, and so does data derived from it.</string>
+    <string name="design_note">汐语 is independent. It is not affiliated with, endorsed or authorized by any of these products, and uses none of their code, dictionaries, images or other material. They are credited for inspiring its interaction design.</string>
+    <string name="design_special">Special thanks</string>
+    <string name="use_librime">Chinese input engine</string>
+    <string name="use_leveldb">Storage for librime\'s user dictionary</string>
+    <string name="use_marisa">Compact dictionary indexes</string>
+    <string name="use_yaml">librime\'s configuration</string>
+    <string name="use_opencc">Conversion between Simplified and Traditional Chinese</string>
+    <string name="use_boost">Support code for librime</string>
+    <string name="use_latinime">English corrections and predictions</string>
+    <string name="use_dicttool">Builds the English dictionary (a build tool, not part of the app)</string>
+    <string name="use_mozc">Japanese conversion (in development, not in the app yet)</string>
+    <string name="use_mozc_deps">Used by Mozc\'s build</string>
+    <string name="use_androidx">The app\'s interface and runtime</string>
+    <string name="use_material_icons">The icons of the settings pages</string>
+    <string name="use_myapps">Documentation checks and conventions (same author as Kotomo)</string>
+    <string name="use_rime_data">Pinyin schema, dictionary and language model</string>
+    <string name="use_mozc_dict">Japanese words for the cross-language dictionary</string>
+    <string name="use_mitsu">Moves the candidates that fit the text around the cursor to the front</string>
+    <string name="use_mitsu_words">Word list for ordering candidates by context</string>
+    <string name="note_modified">Filtered, converted and packed into one word list. The full notices are in the app package.</string>
+    <string name="use_unihan">Character readings and variants</string>
+    <string name="use_cedict">Word readings for pinyin → Japanese</string>
+    <string name="use_shinjitai">Japanese character forms</string>
+    <string name="use_jmdict">English meanings for English → Japanese</string>
+    <string name="use_wordlist">English vocabulary and word pairs</string>
+    <string name="note_converted">Converted to LatinIME\'s binary dictionary format.</string>
+    <string name="note_build_input">Used when building 汐语\'s cross-language dictionary.</string>
+    <string name="use_rime_ice">Modern Chinese vocabulary (compiled into the built-in dictionary and downloadable as updates), technical English, and THUOCL character readings</string>
+    <string name="use_thuocl">Chinese domain word lists (IT, medicine, law, finance and more)</string>
+    <string name="use_zhwiki">Chinese web slang</string>
+    <string name="note_download">Downloaded from its source only when you ask, and converted on this phone; not included in the app.</string>
+    <string name="note_thuocl_cite">Han Shiyi, Zhang Yuhui, Ma Yunshan, Tu Cunchao, Guo Zhipeng, Liu Zhiyuan, Sun Maosong. THUOCL: Tsinghua Open Chinese Lexicon. Tsinghua University, 2016.</string>
+    <string name="design_madamada">Madamada (玛嗒玛嗒)</string>
+    <string name="design_madamada_desc">Japanese kanji from Chinese pinyin and katakana from English; mixed continuous typing of pinyin, English and romaji; whole-sentence conversion; readings on candidates; verb conjugation and keigo; categorized Japanese dictionaries; the vocabulary book; city themes</string>
+    <string name="design_gboard">Gboard</string>
+    <string name="design_gboard_desc">Layouts, touch interaction, the candidate bar, multilingual input, emoji, gesture typing, text field adaptation</string>
+    <string name="design_mspinyin">Microsoft Pinyin</string>
+    <string name="design_mspinyin_desc">Fuzzy pinyin, long-sentence conversion, frequency learning, double pinyin, the U and V modes, pinyin correction</string>
+    <string name="design_sogou">Sogou Pinyin</string>
+    <string name="design_sogou_desc">Smart prediction, long-sentence input, key correction, dictionary management, user-made words, candidate actions, keyboard skins</string>
+    <string name="design_swiftkey">Microsoft SwiftKey</string>
+    <string name="design_swiftkey_desc">Personalized and multilingual prediction, English correction, smart spacing, the clipboard, gestures</string>
+    <string name="design_gji">Google Japanese Input and Mozc</string>
+    <string name="design_gji_desc">Romaji conversion, kana–kanji and long-sentence conversion, bunsetsu conversion, Japanese dictionaries and prediction</string>
+
+    <string name="quick_all_settings">All settings</string>
+    <string name="bar_forgotten">Removed from what 汐语 learned</string>
+    <string name="bar_forget_failed">Could not remove it from what 汐语 learned</string>
+    <string name="theme_title">Colors</string>
+    <string name="theme_system">Follow the system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_radius">Key corners</string>
+    <string name="mode_badge_pc" translatable="false">PC</string>
+    <string name="space_pc" translatable="false">PC</string>
+    <string name="mode_pc">PC keys</string>
+</resources>

@@ -1,0 +1,4 @@
+# Code the phone compiles ahead of time, so the keyboard and the settings app do not start out interpreted.
+# Installed on the first start and used from the next idle optimization on.
+HSPLcom/yuanzhe/kotomo/**->**(**)**
+Lcom/yuanzhe/kotomo/**;
