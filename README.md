@@ -31,11 +31,11 @@ released under the same GPL-3.0. It is not the original app; please report issue
 
 ## 关于开发 · About Development
 
-**本项目完全由 Grok、ChatGPT 和 Claude 一起开发完成。**  
+**本项目完全由 Grok、ChatGPT、Claude 和 Gemini 一起开发完成。**  
 作者本人在此项目中**没有动过任何代码**，全程基于 AI（vibe coding）完成，未进行任何人工代码修改。  
 如果对项目有任何不满或问题，请理性反馈，**请不要辱骂作者**。
 
-**This project was completely developed by Grok, ChatGPT, and Claude together.**  
+**This project was completely developed by Grok, ChatGPT, Claude, and Gemini together.**  
 The author **did not touch any code** in this project; it was entirely based on AI (vibe coding) with no manual code changes.  
 If you have any dissatisfaction or issues, please provide feedback rationally. **Please do not insult the author.**
 
