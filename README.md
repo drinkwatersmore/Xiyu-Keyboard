@@ -3,16 +3,6 @@
 **一个键盘，中文、English、日本語 —— 一句话里混着打也行。**
 **One Android keyboard for Chinese, English and Japanese — even in one sentence.**
 
-### 演示视频 · Demo
-
-[![Demo](https://img.youtube.com/vi/placeholder/0.jpg)](xiyu-demo-readme-v2.mp4)
-
-直接观看：[xiyu-demo-readme-v2.mp4](xiyu-demo-readme-v2.mp4)
-
-<video width="100%" controls>
-  <source src="xiyu-demo-readme-v2.mp4" type="video/mp4">
-</video>
-
 汐语是 [Kotomo](https://github.com/YuanZhe-99/Kotomo)（作者 YuanZhe-99）的修改版，基于 Kotomo v0.1.8，
 同样以 GPL-3.0 发布。它不是 Kotomo 原版，问题请在本仓库反馈。
 
@@ -73,7 +63,7 @@ Details for the toolchain: [doc/en-us/development.md](doc/en-us/development.md).
 - Mitsu（`third_party/mitsu`，候选重排与自学习）以 GPL-3.0 发布，Copyright © Mitsu authors。
 - Kotomo 由 YuanZhe-99 开发；汐语在其 v0.1.8 的基础上修改，改动见版本记录。
 - 第三方代码、词库数据和字体的许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与
-  [doc/en-us/third-party.md](doc/en-us/third-party.md)。演示视频的配乐为本项目原创合成，见视频说明。
+  [doc/en-us/third-party.md](doc/en-us/third-party.md)。
 - 交互设计参考了 Gboard、玛嗒玛嗒、微软拼音、搜狗输入法、SwiftKey 和 Google 日本語入力；汐语与它们没有任何关联，
   也没有使用它们的代码、词库或图片。
 
