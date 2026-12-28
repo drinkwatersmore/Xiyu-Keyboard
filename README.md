@@ -3,8 +3,12 @@
 **一个键盘，中文、English、日本語 —— 一句话里混着打也行。**
 **One Android keyboard for Chinese, English and Japanese — even in one sentence.**
 
-<!-- 演示视频：在 GitHub 网页上编辑本文件，把 xiyu-demo-readme-v2.mp4（<10 MB）拖到这一行，GitHub 会换成可播放的视频链接。 -->
-<!-- Demo video: edit this file on GitHub and drag xiyu-demo-readme-v2.mp4 (<10 MB) onto this line. -->
+https://github.com/drinkwatersmore/xiyu/assets/145366961/placeholder
+
+<!-- 实际视频链接会在上传后自动可用，GitHub 会把 mp4 渲染成播放器 -->
+<video src="https://github.com/drinkwatersmore/xiyu/raw/main/xiyu-demo-readme-v2.mp4" width="100%" controls></video>
+
+或直接查看：[演示视频](xiyu-demo-readme-v2.mp4)
 
 汐语是 [Kotomo](https://github.com/YuanZhe-99/Kotomo)（作者 YuanZhe-99）的修改版，基于 Kotomo v0.1.8，
 同样以 GPL-3.0 发布。它不是 Kotomo 原版，问题请在本仓库反馈。
