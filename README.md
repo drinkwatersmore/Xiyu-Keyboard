@@ -9,25 +9,25 @@
 Xiyu is a modified version of [Kotomo](https://github.com/YuanZhe-99/Kotomo) v0.1.8 by YuanZhe-99,
 released under the same GPL-3.0. It is not the original app; please report issues here.
 
-## 界面展示 · Screenshots
+## 主题展示 · Themes
 
-### 混打输入 · Mix Pinyin and romaji
-![混打输入](docs/screenshots/01-mix-input.png)
+### 潮汐玻璃 · 浅色 · Tidal Glass · Light
+![Tidal Glass Light](docs/screenshots/theme-tidal-light.png)
 
-### 整句转换 · Whole-sentence conversion
-![整句转换](docs/screenshots/02-whole-sentence.png)
+### 柔光 · 深色 · Soft Light · Dark
+![Soft Light Dark](docs/screenshots/theme-soft-dark.png)
 
-### 多语言候选 · Multi-language candidates
-![多语言候选](docs/screenshots/03-candidates.png)
+### 磨砂 · 深色 · Frosted · Dark
+![Frosted Dark](docs/screenshots/theme-frosted-dark.png)
 
-### 潮汐玻璃主题 · Tidal Glass theme
-![潮汐玻璃](docs/screenshots/04-tidal-glass.png)
+### 珍珠 · 深色 · Pearl · Dark
+![Pearl Dark](docs/screenshots/theme-pearl-dark.png)
 
-### 更多工具 · More tools
-![更多工具](docs/screenshots/05-more-tools.png)
+### 极光 · 浅色 · Aurora · Light
+![Aurora Light](docs/screenshots/theme-aurora-light.png)
 
-### 主题切换 · Themes
-![主题](docs/screenshots/06-themes.png)
+### 潮汐玻璃 · 深色 · Tidal Glass · Dark
+![Tidal Glass Dark](docs/screenshots/theme-tidal-dark.png)
 
 ## 关于开发 · About Development
 
