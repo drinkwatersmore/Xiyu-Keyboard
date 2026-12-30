@@ -75,12 +75,12 @@ v0.0.2 的 APK 为 123,321,306 字节，versionCode 为 32。可用 `sha256sum` 
 ab8a9ff8ec2e5cb583d409cc64d0766be10d55bcb552190c2828b0ef080c9b15
 ```
 
-开发者请使用 JDK 21 和 [build-lock.json](build-lock.json) 记录的工具链。当前源码含 `.gitmodules`，但没有登记子模块提交。请在全新克隆中按锁定版本恢复 11 个子模块，脚本会修改本地 Git 索引。
+开发环境需要 Git、Python 3、JDK 21 和 [build-lock.json](build-lock.json) 中的工具链。全新克隆按下方命令下载 11 个锁定的依赖。使用新版 GitHub 源码 ZIP 时，在解压后的根目录运行最后一行即可。脚本会在该目录初始化 Git 并登记子模块。Windows 可用 `py -3 scripts/setup-submodules.py`。
 
 ```bash
 git clone https://github.com/drinkwatersmore/xiyu.git
 cd xiyu
-bash scripts/setup-submodules.sh
+python3 scripts/setup-submodules.py
 ```
 
 按 [MOD-BUILD.md](MOD-BUILD.md) 和[开发说明](doc/en-us/development.md)准备 Rime、Mozc、词库和原生依赖，再执行 `bash gradlew assembleRelease`。现有 APK 的部分预编译组件复用了 0.0.1 的构建产物，未验证可逐字节复现。

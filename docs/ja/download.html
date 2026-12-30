@@ -97,10 +97,10 @@
 <p>v0.0.2 の APK は 123,321,306 バイト、versionCode は 32 です。<code>sha256sum</code> または PowerShell の <code>Get-FileHash</code> で SHA-256 を照合できます。</p>
 <pre><code class="language-text">ab8a9ff8ec2e5cb583d409cc64d0766be10d55bcb552190c2828b0ef080c9b15
 </code></pre>
-<p>JDK 21 と <a href="https://github.com/drinkwatersmore/xiyu/blob/main/build-lock.json">build-lock.json</a> のツールチェーンを使います。現在のリポジトリには <code>.gitmodules</code> がありますが、サブモジュールのコミットは登録されていません。新しくクローンした環境で次のスクリプトを実行し、指定された 11 個を復元します。ローカルの Git インデックスが変更されます。</p>
+<p>Git、Python 3、JDK 21 と <a href="https://github.com/drinkwatersmore/xiyu/blob/main/build-lock.json">build-lock.json</a> に記載のツールを用意します。次の手順で指定のサブモジュール 11 件を取得できます。スクリプトを含む GitHub のソース ZIP では、展開先のルートで最後の行だけを実行します。そこで Git を初期化し、サブモジュールを登録します。Windows では <code>py -3 scripts/setup-submodules.py</code> を使えます。</p>
 <pre><code class="language-bash">git clone https://github.com/drinkwatersmore/xiyu.git
 cd xiyu
-bash scripts/setup-submodules.sh
+python3 scripts/setup-submodules.py
 </code></pre>
 <p><a href="https://github.com/drinkwatersmore/xiyu/blob/main/MOD-BUILD.md">ビルド手順</a>と<a href="https://github.com/drinkwatersmore/xiyu/blob/main/doc/en-us/development.md">開発ガイド</a>に従い、Rime、Mozc、辞書データ、ネイティブライブラリを用意して <code>bash gradlew assembleRelease</code> を実行します。配布 APK は一部に 0.0.1 のビルド済み部品を使用しており、バイト単位での再現性は未確認です。</p>
 </section>

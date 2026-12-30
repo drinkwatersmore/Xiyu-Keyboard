@@ -3,9 +3,15 @@
 基于 Kotomo v0.1.8（GPL-3.0）修改。汐语 0.0.2 删除九键，只保留经典玻璃和潮汐玻璃，并重做键盘面板与设置应用；0.0.1 = mod18 + 个性化学习 + 新名字和图标；mod18 合并了 mod15 源码、玻璃键帽与按压回弹、重做的 mod16/mod17 修复和 mod18 的新改动，
 改动列表见 `doc/zh-cn/version-history.md`。
 
-## 源码分发时排除的文件
+## 恢复构建依赖
+
+- 从 Git 克隆或解压 GitHub 自动生成的源码 ZIP 后，在项目根目录运行 `python3 scripts/setup-submodules.py`。Windows 可以用 `py -3 scripts/setup-submodules.py`，也可以在 Git Bash 中运行 `bash scripts/setup-submodules.sh`。需要 Git 和网络。完整构建建议使用 x86_64 Linux 或 WSL。
+- 在 Git 克隆中可直接执行 `git submodule update --init --depth 1`。在没有 `.git` 的源码目录中，脚本会先在本目录执行 `git init`，只登记缺少的子模块。它不会提交、推送或删除已有源码。
+- 如果分发包已经附带 11 个依赖的完整源码，跳过下载，直接准备构建数据。用 Linux 解压时若执行位丢失，先运行 `chmod +x gradlew scripts/*.sh tests/conversion/*.sh core/english/tests/run-host.sh`。
+
+## 源码分发与私有文件
 - `third_party/` 下的子模块（librime、heliboard、mozc、opencc 等）：版本见 `build-lock.json` 和 `.gitmodules`，克隆后运行
-  `git submodule update --init --recursive` 拉取。
+  `git submodule update --init --depth 1` 拉取。
 - `third_party/mitsu` 不是子模块，没有公开仓库，要随源码一起保留。它取自 `Mitsu-0.7.0.zip` 的源码、声明和必要数据。构建时同步 `patches/mitsu`，排除 .mlex，SHA-256 见 `build-lock.json`。
   Mitsu 以 GPL-3.0 发布（Mitsu authors），全文在 `third_party/mitsu/LICENSE`。
 - 本地签名使用根目录的 `key.properties` 和 `.signing/xiyu-release.p12`。
@@ -25,7 +31,7 @@
 
 ## 本地 0.0.2 安装包的构建来源
 
-当前源码压缩包缺少引擎子模块。本次使用独立构建目录，从当前源码编译应用、`core/mixed` 和 `core/context`（含 `third_party/mitsu`）。
+最初的 0.0.2 源码压缩包缺少引擎子模块。当时使用独立构建目录，从当前源码编译应用、`core/mixed` 和 `core/context`（含 `third_party/mitsu`）。
 中日英引擎、词库、语音及离线写作运行库取自本机的 `Xiyu-0.0.1.apk`。
 该文件的 SHA-256 为 `31e93241e3389b0f2cbaec88e1d29ae0ccab1366de6fe83a944f5ba04581791c`。
 Mitsu 0.7.0 的本地验证目录是 `build/mitsu070-app`。改完根目录的源码后，先把 `app/src`、`core/mixed`、`core/context`、`patches/mitsu` 和 `third_party/mitsu` 同步过去再编译，

@@ -42,7 +42,9 @@ build/host/mixed/kotomo_mixed_corpus . --convert "chidai ni kai ni ikou"   # one
 ./gradlew --no-daemon check             # when Gradle finds no SDK packages: a sandboxed daemon of another agent was reused
 ```
 
-A build from a fresh clone runs, in order: `git submodule update --init --recursive`,
+For a GitHub source ZIP, run `python3 scripts/setup-submodules.py` from the extracted root (`py -3 scripts/setup-submodules.py` on Windows). It initializes Git there, adds only missing gitlinks and checks out the pinned commits. In a clone, `python3 scripts/setup-submodules.py --check` checks the index offline without changing it. Skip the submodule step for a distribution with all dependency sources included.
+
+A build from a fresh clone runs, in order: `git submodule update --init --depth 1`,
 `scripts/fetch-boost.sh`, `scripts/prebuild-rime.sh`, the Android `scripts/build-mozc.sh` line,
 `java -Xmx4g lexicon/CrossLexicon.java` and the two `core/mixed` lines that build and run
 `kotomo_lexicon_compile`, then Gradle with `KOTOMO_REQUIRE_MOZC=1`, `KOTOMO_REQUIRE_RIME_PREBUILT=1`

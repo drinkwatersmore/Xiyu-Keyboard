@@ -75,12 +75,12 @@ The v0.0.2 APK is 123,321,306 bytes, versionCode 32. Compare its SHA-256 with `s
 ab8a9ff8ec2e5cb583d409cc64d0766be10d55bcb552190c2828b0ef080c9b15
 ```
 
-Use JDK 21 and the toolchain in [build-lock.json](build-lock.json). This checkout contains `.gitmodules` without the corresponding gitlinks. Restore the 11 pinned submodules in a fresh clone. The script updates the local Git index.
+Install Git, Python 3, JDK 21 and the tools in [build-lock.json](build-lock.json). The commands below fetch the 11 pinned dependencies. For a GitHub source ZIP that includes this script, run just the last line from the extracted root. It initializes Git there and registers the submodules. On Windows use `py -3 scripts/setup-submodules.py`.
 
 ```bash
 git clone https://github.com/drinkwatersmore/xiyu.git
 cd xiyu
-bash scripts/setup-submodules.sh
+python3 scripts/setup-submodules.py
 ```
 
 Prepare Rime, Mozc, lexicons and native libraries as described in [the build notes](MOD-BUILD.md) and [development guide](doc/en-us/development.md), then run `bash gradlew assembleRelease`. The published build reuses some prebuilt components from 0.0.1. A byte-identical rebuild has not been verified.

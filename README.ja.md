@@ -75,12 +75,12 @@ v0.0.2 の APK は 123,321,306 バイト、versionCode は 32 です。`sha256su
 ab8a9ff8ec2e5cb583d409cc64d0766be10d55bcb552190c2828b0ef080c9b15
 ```
 
-JDK 21 と [build-lock.json](build-lock.json) のツールチェーンを使います。現在のリポジトリには `.gitmodules` がありますが、サブモジュールのコミットは登録されていません。新しくクローンした環境で次のスクリプトを実行し、指定された 11 個を復元します。ローカルの Git インデックスが変更されます。
+Git、Python 3、JDK 21 と [build-lock.json](build-lock.json) に記載のツールを用意します。次の手順で指定のサブモジュール 11 件を取得できます。スクリプトを含む GitHub のソース ZIP では、展開先のルートで最後の行だけを実行します。そこで Git を初期化し、サブモジュールを登録します。Windows では `py -3 scripts/setup-submodules.py` を使えます。
 
 ```bash
 git clone https://github.com/drinkwatersmore/xiyu.git
 cd xiyu
-bash scripts/setup-submodules.sh
+python3 scripts/setup-submodules.py
 ```
 
 [ビルド手順](MOD-BUILD.md)と[開発ガイド](doc/en-us/development.md)に従い、Rime、Mozc、辞書データ、ネイティブライブラリを用意して `bash gradlew assembleRelease` を実行します。配布 APK は一部に 0.0.1 のビルド済み部品を使用しており、バイト単位での再現性は未確認です。

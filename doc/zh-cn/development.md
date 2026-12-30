@@ -40,7 +40,9 @@ build/host/mixed/kotomo_mixed_corpus . --convert "chidai ni kai ni ikou"   # one
 ./gradlew --no-daemon check             # when Gradle finds no SDK packages: a sandboxed daemon of another agent was reused
 ```
 
-从全新克隆构建时依次运行：`git submodule update --init --recursive`、`scripts/fetch-boost.sh`、
+使用 GitHub 源码 ZIP 时，先在解压后的项目根目录运行 `python3 scripts/setup-submodules.py`（Windows 可用 `py -3 scripts/setup-submodules.py`）。它会在本目录初始化 Git，只登记缺失的子模块并检出锁定提交。Git 克隆可以用 `python3 scripts/setup-submodules.py --check` 离线核对索引，不会下载或写入。已有完整依赖源码的分发包可跳过子模块步骤。
+
+从全新克隆构建时依次运行：`git submodule update --init --depth 1`、`scripts/fetch-boost.sh`、
 `scripts/prebuild-rime.sh`、上面构建 Android 版 Mozc 的那一行、`java -Xmx4g lexicon/CrossLexicon.java`
 以及构建并运行 `kotomo_lexicon_compile` 的那两行 `core/mixed` 命令，再在设置 `KOTOMO_REQUIRE_MOZC=1`、
 `KOTOMO_REQUIRE_RIME_PREBUILT=1` 与 `KOTOMO_REQUIRE_LEXICON=1` 的情况下运行 Gradle，使 APK 不会在缺少日文、
