@@ -11,7 +11,7 @@
   提供，wrapper 会校验发行包的哈希。
 - 主机构建需要 CMake、Ninja、C++ 编译器、Python 3、`rsync` 和 `curl`。Mozc 的构建会自行下载锁定的 Bazelisk 与
   NDK r29，不在系统范围安装任何东西。
-- 带 API 37 x86_64、16 KB 页镜像的 Android 模拟器，用于布局、逻辑和插桩测试。凡是关于输入延迟、内存、IME 生命周期
+- 带 API 37 支持 arm64-v8a 的 16 KB 页镜像的 Android 模拟器，用于布局、逻辑和插桩测试。凡是关于输入延迟、内存、IME 生命周期
   和设备端 AI 的结论，都需要一台真实的设备。
 
 ## 命令
@@ -21,7 +21,7 @@ java tool/CheckDocs.java   # doc/en-us and doc/zh-cn mirror each other; local li
 ./gradlew check            # unit tests and lint
 ./gradlew assembleDebug    # app/build/outputs/apk/debug/app-<abi>-debug.apk
 ./gradlew assembleRelease  # R8 on; signed when key.properties exists, otherwise left unsigned
-java -Xmx4g lexicon/CrossLexicon.java   # S5 lexicon into build/lexicon/; --offline uses .deps/ only
+java -Xmx4g lexicon/CrossLexicon.java   # S5 lexicon into build/lexicon/; --offline uses local files only
 java lexicon/CheckSamples.java          # S5 sample check; non-zero exit on a failed line
 java tool/BuildEnglishDict.java         # S4 dictionary; assembleDebug and assembleRelease run it too
 java lexicon/EmojiData.java             # emoji asset into build/emoji/emoji.tsv; --offline; the app's emojiData task runs it
@@ -29,7 +29,7 @@ sh core/english/tests/run-host.sh       # S4 host test; needs the dictionary fro
 scripts/fetch-boost.sh                  # Boost headers for librime; needed before any native build
 scripts/prebuild-rime.sh                # compiled Chinese data for the APK
 scripts/build-mozc.sh --abi host        # S3 Mozc and glue host build and test; also the line service the S6 host prototype uses
-scripts/build-mozc.sh --abi arm64-v8a --abi x86_64   # Mozc for the APK into build/mozc-prebuilt, compared with build-lock.json
+scripts/build-mozc.sh --abi arm64-v8a   # Mozc for the APK into build/mozc-prebuilt, compared with build-lock.json
 cmake -S core/rime -B build/host/rime -G Ninja && cmake --build build/host/rime && ctest --test-dir build/host/rime -V   # S2 librime host test
 ./gradlew connectedDebugAndroidTest    # instrumentation tests on a running emulator or device (debug build)
 tests/conversion/run.sh                 # conversion corpus and the host fuzzy-pinyin test on the host, compared with tests/conversion/baseline.tsv; --update accepts the run
@@ -65,10 +65,10 @@ JetBrains 运行时没有，运行 `build-mozc.sh` 时不要设置 `JAVA_HOME`�
 ## 模拟器
 
 ```bash
-emulator -avd <avd> -no-snapshot &                       # an API 37 x86_64 16 KB-page image
-adb install -r app/build/outputs/apk/release/app-x86_64-release.apk
-adb shell ime enable com.yuanzhe.kotomo/.ime.KotomoService
-adb shell ime set com.yuanzhe.kotomo/.ime.KotomoService
+emulator -avd <avd> -no-snapshot &                       # an API 37 image supporting arm64-v8a and 16 KB pages
+adb install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+adb shell ime enable com.yuanzhe.kotomo.xiyu/com.yuanzhe.kotomo.ime.KotomoService
+adb shell ime set com.yuanzhe.kotomo.xiyu/com.yuanzhe.kotomo.ime.KotomoService
 adb shell settings put secure show_ime_with_hard_keyboard 1
 ```
 
@@ -86,7 +86,7 @@ keyAlias=…
 keyPassword=…
 ```
 
-`storeFile` 中使用正斜杠。没有这个文件时，release APK 保持未签名（`app-release-unsigned.apk`）；它绝不回退到
+`storeFile` 中使用正斜杠。没有这个文件时，release APK 保持未签名（`app-arm64-v8a-release-unsigned.apk`）；它绝不回退到
 debug 密钥，因此安装的 release 版本始终由 release 密钥签名。密钥库本身永远不进入仓库。
 本地 xiyu 版本使用 `com.yuanzhe.kotomo.xiyu` 和独立签名。
 该版本可与旧版 `com.yuanzhe.kotomo.mod2` 并存。
@@ -99,11 +99,11 @@ debug 密钥，因此安装的 release 版本始终由 release 密钥签名。�
 
 | 作业 | 运行什么 |
 | --- | --- |
-| `docs` | `java tool/CheckDocs.java` |
-| `mozc` | `.github/workflows/mozc.yml`：`scripts/build-mozc.sh --abi host --abi arm64-v8a --abi x86_64`，含胶水层测试；产物与 `build-lock.json` 比较，并作为本次运行的 `kotomo-mozc` 产物保存 |
+| `docs` | `python3 scripts/setup-submodules.py --check`, `bash -n`, `java tool/CheckDocs.java` |
+| `mozc` | `.github/workflows/mozc.yml`：`scripts/build-mozc.sh --abi host --abi arm64-v8a`，含胶水层测试；产物与 `build-lock.json` 比较，并作为本次运行的 `kotomo-mozc` 产物保存 |
 | `data` | `scripts/fetch-boost.sh`、`scripts/prebuild-rime.sh`、`BuildEnglishDict.java`、`EmojiData.java`、`CrossLexicon.java`、`CheckSamples.java` 与 `kotomo_lexicon_compile`，作为 `kotomo-data` 产物保存 |
 | `host` | librime 主机测试（`ctest`）、英文主机测试（`run-host.sh`），然后是含协调层单元测试的 `tests/conversion/run.sh`；任一行相对任一基线回退，作业即失败 |
-| `android` | 带 `KOTOMO_REQUIRE_MOZC=1`、`KOTOMO_REQUIRE_RIME_PREBUILT=1` 与 `KOTOMO_REQUIRE_LEXICON=1` 的 `./gradlew check assembleDebug assembleRelease`；每个 ABI 一个 APK 产物 |
+| `android` | 带 `KOTOMO_REQUIRE_MOZC=1`、`KOTOMO_REQUIRE_RIME_PREBUILT=1` 与 `KOTOMO_REQUIRE_LEXICON=1` 的 `./gradlew check assembleDebug assembleRelease`；只上传 arm64-v8a 的 APK |
 | `release` | `v*` 标签时：把签名的 release APK 发布到 GitHub Release |
 
 Mozc 只来自同一次运行：Bazel 要一个小时以上，所以 `mozc.yml` 以 Mozc 子模块的提交和 `core/mozc/`、`patches/mozc/`、
@@ -113,10 +113,9 @@ Mozc 只来自同一次运行：Bazel 要一个小时以上，所以 `mozc.yml` 
 只有 `release` 作业要求它们。
 其余下载按锁定值缓存在 `.deps/`。MDBG 会替换在线文件，因此两个生成工具都读取 `lexicon/sources/` 下的 CC-CEDICT 原始快照并核对 SHA-256。更新快照后要重跑 `CheckSamples` 和整套转换语料。
 
-工作流在公开的 GitHub 仓库（远端 `github`）上运行。原仓库在项目于 2026-11-04 归档时连同运行记录、产物和机密一起删除，
-2026-11-14 重建。`main` 同时推到两个远端。没有命中 Mozc 缓存的运行约 45 分钟（Mozc 约 22 分钟）；命中缓存时 15 到 22 分钟
-（`android` 13 到 19 分钟，`host` 7 到 8 分钟，`data` 2 到 4 分钟）。各次运行验证了什么记在 `platform-notes.md`。
-只用开发主机仍然可以完整构建。
+汐语 CI 通过 `scripts/prepare-runtime.py` 核验 v0.0.2 APK 并提取语音、写作运行库和日语用户词典，手机端 Mozc 由本次运行编译。发布任务仅接受与 v0.0.2 签名证书相符的 arm64-v8a APK。
+
+用 `./gradlew -PxiyuPreview=true assembleRelease` 可构建独立预览版。它的应用 ID 为 `com.yuanzhe.kotomo.xiyu.preview`，忽略正式版密钥，需另行测试签名。预览版与正式版使用独立的设置和学习数据。详见[构建说明](../../MOD-BUILD.md)。
 
 ## 测试原则
 

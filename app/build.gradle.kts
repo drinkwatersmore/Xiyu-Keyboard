@@ -9,7 +9,9 @@ plugins {
 // Release signing reads the ignored key.properties at the repository root (storeFile,
 // storePassword, keyAlias, keyPassword). Without it, assembleRelease still builds but leaves the
 // APK unsigned rather than falling back to the debug key.
-val keyProperties = rootProject.file("key.properties").takeIf { it.exists() }?.let { file ->
+// An opt-in preview installs beside the stable keyboard and never reads its signing configuration.
+val xiyuPreview = providers.gradleProperty("xiyuPreview").orNull == "true"
+val keyProperties = rootProject.file("key.properties").takeIf { !xiyuPreview && it.exists() }?.let { file ->
     Properties().apply { file.inputStream().use(::load) }
 }
 
@@ -26,8 +28,8 @@ android {
         applicationId = "com.yuanzhe.kotomo.xiyu"
         minSdk = 26
         targetSdk = 37
-        versionCode = 32
-        versionName = "0.0.2"
+        versionCode = 33
+        versionName = "0.0.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild {
             cmake {
@@ -58,7 +60,7 @@ android {
         sourceSets["main"].assets.directories += mozcPrebuilt.resolve("assets").path
     } else {
         check(providers.environmentVariable("KOTOMO_REQUIRE_MOZC").orNull != "1") {
-            "no prebuilt Mozc in $mozcPrebuilt; run scripts/build-mozc.sh --abi arm64-v8a --abi x86_64"
+            "no prebuilt Mozc in $mozcPrebuilt; run scripts/build-mozc.sh --abi arm64-v8a"
         }
         logger.warn("app: no prebuilt Mozc; Japanese mode will not convert")
     }
@@ -121,8 +123,16 @@ android {
         }
     }
 
+    if (xiyuPreview) {
+        sourceSets["release"].res.directories += "src/preview/res"
+    }
+
     buildTypes {
         release {
+            if (xiyuPreview) {
+                applicationIdSuffix = ".preview"
+                versionNameSuffix = "-preview"
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

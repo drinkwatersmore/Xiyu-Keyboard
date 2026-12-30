@@ -2,14 +2,14 @@ name: Build
 
 # The full build from a fresh clone (doc/en-us/development.md), split into jobs:
 #
-#   docs          java tool/CheckDocs.java
+#   docs          check the pinned gitlinks, executable scripts and documentation
 #   mozc          mozc.yml: Mozc's host build and glue tests, the Android libraries (cached)
 #   data          Boost, the prebuilt Chinese data, the English dictionary, the emoji asset, the
 #                 cross-language lexicon and its sample check, the compiled lexicon
 #   host          the librime and English host tests, then the whole conversion corpus
 #                 (tests/conversion/run.sh) against its two baselines: one regressed line fails
 #   android       Gradle check, the debug and release APKs (signed only when the secrets exist)
-#   release       on a v* tag, the signed release APKs on a GitHub release
+#   release       on a v* tag, the signed arm64-v8a APK on a GitHub release
 on:
   push:
     branches: [main]
@@ -35,6 +35,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Verify the submodule pins and executable scripts
+        run: |
+          python3 scripts/setup-submodules.py --check
+          for script in gradlew scripts/*.sh tests/conversion/*.sh core/english/tests/run-host.sh; do
+            test -x "$script" && bash -n "$script" || exit 1
+          done
       - name: Check documentation
         run: java tool/CheckDocs.java
 
@@ -69,12 +75,8 @@ jobs:
       - name: Install Ninja
         run: sudo apt-get install -y ninja-build > /dev/null
 
-      # Pinned, hash-checked downloads (Boost and the data sources). Some upstreams publish only
-      # "the current file" (CC-CEDICT), so a fresh download stops matching its pin as soon as the
-      # upstream replaces it; the cache keeps the pinned bytes for later runs. The key is the pins
-      # themselves (build-lock.json's data sources and Boost, and the tools that carry the same
-      # hashes), and an older entry is restored when they move, since every tool re-checks each
-      # file it finds and downloads only what is missing or stale.
+      # Cache by pin. The CC-CEDICT input comes from the verified snapshot in lexicon/sources.
+      # Other sources are verified by their generators, including after cache restoration.
       - name: Download cache key
         id: deps
         run: |
@@ -210,7 +212,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
+      HAS_KEYSTORE: ${{ github.event_name != 'pull_request' && secrets.KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -254,12 +256,18 @@ jobs:
       # The layout scripts/build-mozc.sh installs for the app build.
       - name: Install Mozc for the app build
         run: |
-          for abi in arm64-v8a x86_64; do
-            install -D -m 0755 "$RUNNER_TEMP/mozc/$abi/libkotomo_mozc.so" "build/mozc-prebuilt/jniLibs/$abi/libkotomo_mozc.so"
-          done
+          install -D -m 0755 "$RUNNER_TEMP/mozc/arm64-v8a/libkotomo_mozc.so" build/mozc-prebuilt/jniLibs/arm64-v8a/libkotomo_mozc.so
           install -D -m 0644 "$RUNNER_TEMP/mozc/mozc.data" build/mozc-prebuilt/assets/mozc.data
 
-      # Pull requests from forks and repositories without the secrets get an unsigned release APK.
+      # Keep the same writing, voice and user dictionary components as Xiyu 0.0.2.
+      # prepare-runtime.py checks the whole file before reading its allowlist of entries.
+      - name: Restore Xiyu runtimes and Japanese user dictionary
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xiyu-0.0.2.apk" \
+            https://github.com/drinkwatersmore/xiyu/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk
+          python3 scripts/prepare-runtime.py "$RUNNER_TEMP/xiyu-0.0.2.apk"
+
+      # All pull requests and builds without signing credentials produce an unsigned release APK.
       - name: Setup release signing
         if: ${{ env.HAS_KEYSTORE == 'true' }}
         env:
@@ -283,10 +291,10 @@ jobs:
       - name: Verify release signature
         if: ${{ env.HAS_KEYSTORE == 'true' }}
         run: |
-          for apk in app/build/outputs/apk/release/app-*-release.apk; do
-            echo "$apk"
-            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk"
-          done
+          apk=app/build/outputs/apk/release/app-arm64-v8a-release.apk
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/xiyu-certs.txt"
+          # Reject a different signer before uploading a build intended to upgrade Xiyu 0.0.2.
+          grep -Fq 'certificate SHA-256 digest: 91b9b8be17c01e3f606ae9db9e005f76253ba9b777f3c822591deb7f8ac829d2' "$RUNNER_TEMP/xiyu-certs.txt"
 
       - name: Remove the signing files
         if: always()
@@ -303,17 +311,11 @@ jobs:
             app/build/reports/lint-results-*.html
           if-no-files-found: ignore
 
-      # One artifact per ABI, so the phone build downloads without the emulator one.
+      # Xiyu builds only the arm64-v8a split.
       - uses: actions/upload-artifact@v7
         with:
-          name: kotomo-arm64-v8a
+          name: xiyu-arm64-v8a
           path: app/build/outputs/apk/*/app-arm64-v8a-*.apk
-          if-no-files-found: error
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: kotomo-x86_64
-          path: app/build/outputs/apk/*/app-x86_64-*.apk
           if-no-files-found: error
 
   release:
@@ -325,26 +327,20 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: kotomo-arm64-v8a
-          path: artifacts/kotomo-arm64-v8a
+          name: xiyu-arm64-v8a
+          path: artifacts/xiyu-arm64-v8a
 
-      - uses: actions/download-artifact@v8
-        with:
-          name: kotomo-x86_64
-          path: artifacts/kotomo-x86_64
-
-      # A release ships only signed APKs; without the secrets the APKs are named *-unsigned.apk
-      # and this step fails.
-      - name: Name the release APK
+      - name: Prepare the signed Xiyu APK
         run: |
+          apk=artifacts/xiyu-arm64-v8a/release/app-arm64-v8a-release.apk
+          test -f "$apk" || { echo "::error::Missing signed arm64-v8a release APK"; exit 1; }
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           mkdir -p release
-          for abi in arm64-v8a x86_64; do
-            apk="artifacts/kotomo-$abi/release/app-$abi-release.apk"
-            [ -f "$apk" ] || { echo "::error::no signed $abi release APK; set the signing secrets"; exit 1; }
-            cp "$apk" "release/Kotomo-${GITHUB_REF_NAME}-$abi.apk"
-          done
+          cp "$apk" "release/xiyu-$version-arm64-v8a.apk"
 
       - uses: softprops/action-gh-release@v3
         with:
           files: release/*
+          overwrite_files: false
           generate_release_notes: true

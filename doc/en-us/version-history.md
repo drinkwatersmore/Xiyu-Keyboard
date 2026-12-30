@@ -1,5 +1,11 @@
 # Version history
 
+## Xiyu 0.0.3 (unreleased)
+
+- Restored the 11 pinned gitlinks and executable scripts. Git clones and GitHub source archives can prepare the same dependencies. Engine revisions are unchanged.
+- Included MDBG’s unmodified 2026-12-29T05:38:59Z CC-CEDICT archive. Both the emoji and cross-language lexicon generators verify its hash.
+- Fixed the read-only directory test on Linux. CI packages only arm64-v8a and checks the release signer. An opt-in preview installs alongside the stable keyboard.
+
 ## 汐语 (Xiyu) 0.0.2 (2026-12-28)
 
 - The 9-key layout and the 12-key kana layout are gone: the pages, the tool, the settings, the Mixed 9-key decoder (`core/mixed/t9*`), librime's 9-key schemas and `t9.klx`. The old settings for them are ignored and the letter keys come back; learned readings are kept. Contract version 13.

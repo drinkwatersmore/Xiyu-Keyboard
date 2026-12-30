@@ -12,7 +12,7 @@
   checks the distribution's hash.
 - CMake, Ninja, a C++ compiler, Python 3, `rsync` and `curl` for the host builds. Mozc's build
   downloads its pinned Bazelisk and NDK r29 itself and installs nothing system-wide.
-- The Android Emulator with an API 37 x86_64 image with 16 KB pages for layouts, logic and
+- The Android Emulator with an API 37 arm64-v8a compatible image with 16 KB pages for layouts, logic and
   instrumentation tests. A real device for every claim about input latency, memory, the IME
   lifecycle and on-device AI.
 
@@ -23,7 +23,7 @@ java tool/CheckDocs.java   # doc/en-us and doc/zh-cn mirror each other; local li
 ./gradlew check            # unit tests and lint
 ./gradlew assembleDebug    # app/build/outputs/apk/debug/app-<abi>-debug.apk
 ./gradlew assembleRelease  # R8 on; signed when key.properties exists, otherwise left unsigned
-java -Xmx4g lexicon/CrossLexicon.java   # S5 lexicon into build/lexicon/; --offline uses .deps/ only
+java -Xmx4g lexicon/CrossLexicon.java   # S5 lexicon into build/lexicon/; --offline uses local files only
 java lexicon/CheckSamples.java          # S5 sample check; non-zero exit on a failed line
 java tool/BuildEnglishDict.java         # S4 dictionary; assembleDebug and assembleRelease run it too
 java lexicon/EmojiData.java             # emoji asset into build/emoji/emoji.tsv; --offline; the app's emojiData task runs it
@@ -31,7 +31,7 @@ sh core/english/tests/run-host.sh       # S4 host test; needs the dictionary fro
 scripts/fetch-boost.sh                  # Boost headers for librime; needed before any native build
 scripts/prebuild-rime.sh                # compiled Chinese data for the APK
 scripts/build-mozc.sh --abi host        # S3 Mozc and glue host build and test; also the line service the S6 host prototype uses
-scripts/build-mozc.sh --abi arm64-v8a --abi x86_64   # Mozc for the APK into build/mozc-prebuilt, compared with build-lock.json
+scripts/build-mozc.sh --abi arm64-v8a   # Mozc for the APK into build/mozc-prebuilt, compared with build-lock.json
 cmake -S core/rime -B build/host/rime -G Ninja && cmake --build build/host/rime && ctest --test-dir build/host/rime -V   # S2 librime host test
 ./gradlew connectedDebugAndroidTest    # instrumentation tests on a running emulator or device (debug build)
 tests/conversion/run.sh                 # conversion corpus and the host fuzzy-pinyin test on the host, compared with tests/conversion/baseline.tsv; --update accepts the run
@@ -82,10 +82,10 @@ asks for that do not exist yet.
 ## Emulator
 
 ```bash
-emulator -avd <avd> -no-snapshot &                       # an API 37 x86_64 16 KB-page image
-adb install -r app/build/outputs/apk/release/app-x86_64-release.apk
-adb shell ime enable com.yuanzhe.kotomo/.ime.KotomoService
-adb shell ime set com.yuanzhe.kotomo/.ime.KotomoService
+emulator -avd <avd> -no-snapshot &                       # an API 37 image supporting arm64-v8a and 16 KB pages
+adb install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+adb shell ime enable com.yuanzhe.kotomo.xiyu/com.yuanzhe.kotomo.ime.KotomoService
+adb shell ime set com.yuanzhe.kotomo.xiyu/com.yuanzhe.kotomo.ime.KotomoService
 adb shell settings put secure show_ime_with_hard_keyboard 1
 ```
 
@@ -106,7 +106,7 @@ keyPassword=…
 ```
 
 Use forward slashes in `storeFile`. Without the file, the release APK is left unsigned
-(`app-release-unsigned.apk`); it never falls back to the debug key, so an installed release is
+(`app-arm64-v8a-release-unsigned.apk`); it never falls back to the debug key, so an installed release is
 always signed by the release key. The keystore itself never enters the repository.
 The local xiyu build uses `com.yuanzhe.kotomo.xiyu` and a separate signing identity.
 It installs alongside the older `com.yuanzhe.kotomo.mod2`. Keep the same package ID
@@ -119,12 +119,12 @@ pull request, every `v*` tag and by hand (`workflow_dispatch`). Its jobs:
 
 | Job | What it runs |
 | --- | --- |
-| `docs` | `java tool/CheckDocs.java` |
-| `mozc` | `.github/workflows/mozc.yml`: `scripts/build-mozc.sh --abi host --abi arm64-v8a --abi x86_64`, the glue tests included; its output is compared with `build-lock.json` and kept as the run's `kotomo-mozc` artifact |
+| `docs` | `python3 scripts/setup-submodules.py --check`, `bash -n`, `java tool/CheckDocs.java` |
+| `mozc` | `.github/workflows/mozc.yml`: `scripts/build-mozc.sh --abi host --abi arm64-v8a`, the glue tests included; its output is compared with `build-lock.json` and kept as the run's `kotomo-mozc` artifact |
 | `data` | `scripts/fetch-boost.sh`, `scripts/prebuild-rime.sh`, `BuildEnglishDict.java`, `EmojiData.java`, `CrossLexicon.java`, `CheckSamples.java` and `kotomo_lexicon_compile`, kept as the `kotomo-data` artifact |
 | `host` | the librime host tests (`ctest`), the English host test (`run-host.sh`), then `tests/conversion/run.sh` with the coordinator's unit tests; one line that regressed against either baseline fails the job |
-| `android` | `./gradlew check assembleDebug assembleRelease` with `KOTOMO_REQUIRE_MOZC=1`, `KOTOMO_REQUIRE_RIME_PREBUILT=1` and `KOTOMO_REQUIRE_LEXICON=1`; one APK artifact per ABI |
-| `release` | on a `v*` tag: the signed release APKs on a GitHub release |
+| `android` | `./gradlew check assembleDebug assembleRelease` with `KOTOMO_REQUIRE_MOZC=1`, `KOTOMO_REQUIRE_RIME_PREBUILT=1` and `KOTOMO_REQUIRE_LEXICON=1`; one arm64-v8a artifact with the APKs |
+| `release` | on a `v*` tag: the signed `xiyu-<version>-arm64-v8a.apk` on GitHub Releases |
 
 Mozc comes only from the same run: Bazel takes an hour or more, so `mozc.yml` caches its output
 under the Mozc submodule commit and the hashes of `core/mozc/`, `patches/mozc/`,
@@ -135,12 +135,9 @@ failure, since another distribution may not build byte for byte the same. The re
 when the secrets `KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` exist and is
 left unsigned otherwise, with the workflow still passing; only the `release` job requires them. Downloads are cached in `.deps/` under their pins. MDBG replaces its live file, so both generators read the unmodified CC-CEDICT snapshot from `lexicon/sources/` and verify its SHA-256. Re-run `CheckSamples` and the full conversion corpus after a snapshot update.
 
-The workflows run on the public GitHub repository (the `github` remote), recreated on 2026-11-14
-after the first one was deleted with its runs, artifacts and secrets when the project was archived
-on 2026-11-04. `main` is pushed to both remotes. A run that misses the Mozc cache takes about
-45 minutes (Mozc about 22); with the cache, 15 to 22 (`android` 13 to 19, `host` 7 to 8, `data`
-2 to 4). `platform-notes.md` records what the runs verified. The full build still works on
-the development host alone.
+Xiyu CI uses `scripts/prepare-runtime.py` to verify the v0.0.2 APK and extract the voice and writing runtimes and Japanese user dictionary. CI builds Mozc from source. Release uploads require an arm64-v8a APK with the same signing certificate as v0.0.2.
+
+Build an isolated preview with `./gradlew -PxiyuPreview=true assembleRelease`. It uses `com.yuanzhe.kotomo.xiyu.preview`, ignores production signing credentials and needs a separate test signature. Settings and learned data are separate. See the [build notes](../../MOD-BUILD.md).
 
 ## Testing principles
 

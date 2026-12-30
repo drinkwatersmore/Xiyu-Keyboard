@@ -2,7 +2,7 @@ name: Mozc
 
 # Builds libkotomo_mozc.so (Mozc plus Kotomo's glue in core/mozc) with Mozc's Bazel build through
 # scripts/build-mozc.sh: the host build with the glue tests, the line service and the host library
-# that the conversion corpus loads, and the Android libraries for arm64-v8a and x86_64 with the
+# that the conversion corpus loads, and the Android library for arm64-v8a with the
 # data set. Mozc's Android build runs only on x86_64 Linux or macOS (the NDK has no other host
 # tools), so it runs here rather than inside Gradle.
 #
@@ -69,12 +69,12 @@ jobs:
           restore-keys: |
             mozc-deps-${{ runner.os }}-
 
-      # One invocation for all three: build-mozc.sh fetches the NDK before its first Bazel command,
+      # One invocation for the host and Android: build-mozc.sh fetches the NDK before its first Bazel command,
       # and a Bazel server that a host-only call started would never see the Android toolchain.
       # The output goes to build/mozc/out (the default), which the corpus also reads.
       - name: Host build with the glue tests, and the Android libraries
         if: steps.out.outputs.cache-hit != 'true'
-        run: scripts/build-mozc.sh --abi host --abi arm64-v8a --abi x86_64
+        run: scripts/build-mozc.sh --abi host --abi arm64-v8a
 
       - name: Compare with build-lock.json
         run: |
@@ -82,7 +82,8 @@ jobs:
           import hashlib, json, pathlib
           pinned = json.load(open("build-lock.json"))["upstreams"]["mozc"]["prebuilt"]["sha256"]
           out = pathlib.Path("build/mozc/out")
-          for name, want in pinned.items():
+          for name in ("arm64-v8a/libkotomo_mozc.so", "mozc.data"):
+              want = pinned[name]
               got = hashlib.sha256((out / name).read_bytes()).hexdigest()
               if got == want:
                   print(f"{name}: matches build-lock.json")

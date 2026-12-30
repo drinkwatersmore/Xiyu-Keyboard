@@ -1,4 +1,4 @@
-# 汐语 0.0.2 构建说明
+# 汐语 0.0.3 构建说明
 
 基于 Kotomo v0.1.8（GPL-3.0）修改。汐语 0.0.2 删除九键，只保留经典玻璃和潮汐玻璃，并重做键盘面板与设置应用；0.0.1 = mod18 + 个性化学习 + 新名字和图标；mod18 合并了 mod15 源码、玻璃键帽与按压回弹、重做的 mod16/mod17 修复和 mod18 的新改动，
 改动列表见 `doc/zh-cn/version-history.md`。
@@ -20,14 +20,38 @@
 - 外接 AI 的预设：用 `tool/SealPreset.java` 封装后放进 `build/private-assets/ai/`，密码、网址和密钥只从环境变量读。
 - 语音模型 Fun-ASR-Nano（约 1 GB）和离线写作模型（约 2.5 GB）：App 首次使用时下载。
 
-## 打包前要准备的数据（都在 `build/` 里）
-1. `build/rime-prebuilt/`：`scripts/prebuild-rime.sh --out build/rime-prebuilt --work build/host/rime`（会下载 rime-ice、rime-frost）。
-2. `build/lexicon/cross.klx`、`build/lexicon/english/main_en_us.dict`、`build/emoji/emoji.tsv`：可以直接取自官方 v0.1.8 的 APK；
-   后两个没有时会按 `build-lock.json` 从原始数据生成。
-3. `build/mozc-prebuilt/`：`scripts/build-mozc.sh`，或取自官方 v0.1.8 的 APK。
-4. `scripts/fetch-voice.sh arm64-v8a`、`scripts/build-llm.sh arm64-v8a`、`scripts/build-ja-userdict.sh`。
+## 从源码构建 arm64-v8a
 
-然后运行 `./gradlew assembleRelease`。
+下面的命令用于 x86_64 Linux。请先按[开发环境说明](doc/zh-cn/development.md)准备 JDK 21、Android SDK、NDK、CMake、Ninja、Git、Python 3 和编译器，设置 `ANDROID_HOME` 和 `JAVA_HOME`。第一次构建需要联网。先按上节准备子模块。
+
+```bash
+scripts/fetch-boost.sh
+scripts/prebuild-rime.sh
+java tool/BuildEnglishDict.java
+java lexicon/EmojiData.java
+java -Xmx4g lexicon/CrossLexicon.java
+java lexicon/CheckSamples.java
+cmake -S core/mixed -B build/host/mixed -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build/host/mixed --target kotomo_lexicon_compile
+build/host/mixed/kotomo_lexicon_compile build/lexicon/pinyin-ja.tsv build/lexicon/en-ja.tsv build/lexicon/cross.klx
+mkdir -p .deps
+curl -fL --retry 3 https://github.com/drinkwatersmore/xiyu/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk -o .deps/xiyu-0.0.2.apk
+python3 scripts/prepare-runtime.py .deps/xiyu-0.0.2.apk --with-mozc
+export KOTOMO_REQUIRE_MOZC=1 KOTOMO_REQUIRE_RIME_PREBUILT=1 KOTOMO_REQUIRE_LEXICON=1
+./gradlew testDebugUnitTest assembleRelease
+```
+
+- `prepare-runtime.py` 先校验整个 APK 的 SHA-256，再提取预期的语音和离线写作运行库、日语用户词典及可选的手机端 Mozc。它会拒绝替换不同的本地构建，不读取用户设置或私有预设。
+- CI 从源码构建 Mozc，调用上述脚本时省略 `--with-mozc`。本地也可改用 `scripts/build-mozc.sh --abi arm64-v8a`。语料测试需要另行构建主机版 Mozc。
+- 正式包的应用 ID 为 `com.yuanzhe.kotomo.xiyu`。缺少原签名时只生成未签名 APK，不能直接安装。签名证书必须与 v0.0.2 匹配才可覆盖安装。
+- 共存预览版使用 `./gradlew -PxiyuPreview=true assembleRelease`，应用 ID 为 `com.yuanzhe.kotomo.xiyu.preview`，显示名称为“汐语 Preview”。该命令不读取正式签名，产物须用独立测试密钥签名。预览版要单独启用，不会自动继承正式版的词库和设置。
+
+## 自行构建运行库和数据
+采用自行构建的组件时，跳过上面下载 APK 和提取运行库的两行，改用以下脚本。运行前阅读各脚本的依赖和下载说明。
+
+1. `scripts/build-mozc.sh --abi arm64-v8a` 构建日语引擎。
+2. `scripts/fetch-voice.sh arm64-v8a` 和 `scripts/build-llm.sh arm64-v8a` 准备语音与离线写作运行库。
+3. `scripts/build-ja-userdict.sh` 生成日语用户词典。
 
 ## 本地 0.0.2 安装包的构建来源
 

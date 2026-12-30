@@ -6,10 +6,11 @@
 | 模块 / 文件 | 职责 | 从这里开始 |
 |---|---|---|
 | `tool/CheckDocs.java` | 文档镜像与链接检查 | `main`、`read` |
-| `app/build.gradle.kts` | Android 应用构建：SDK 级别、版本号、R8、从 `key.properties` 读取 release 签名 | `signingConfigs`、`buildTypes` |
+| `app/build.gradle.kts` | Android 应用构建：SDK 级别、版本号、R8、从 `key.properties` 读取 release 签名 | `xiyuPreview`、`signingConfigs`、`buildTypes` |
 | `app/src/main/baseline-prof.txt` | 列出应用自己的类，让手机提前编译，手动安装的 APK 不会一开始就解释执行 | `HSPL` 规则 |
 | `build-lock.json` | 工具链、上游与数据源的版本及下载哈希 | `toolchain` |
 | `scripts/setup-submodules.py`, `scripts/setup-submodules.sh` | 对照构建锁核验子模块。为缺失 Git 记录的源码包恢复依赖 | `read_pins`, `check_index`, `main` |
+| `scripts/prepare-runtime.py` | 核验正式 APK，按清单准备语音、写作、日语用户词典和可选的手机端 Mozc | `files`, `digest`, `main` |
 | `.github/workflows/build.yml` | CI：文档检查、Gradle 检查与构建、签名的 release APK；`v*` 标签时创建 GitHub Release | `android`、`release` |
 | `app/src/main/java/com/yuanzhe/kotomo/ime/KotomoService.kt` | 输入法服务：各模式与引擎线程上的引擎、每个输入框开始时的模式（按 App 固定、按 App 记住、经过 `settings.usable` 的代码输入框）以及仅对邮箱、显式代码输入框或开启了 `modes.url_english` 的网址使用 ASCII 符号页、保留组合的模式切换、经协调层的混合模式（来自设置的选项、空格作为边界标记、在引擎线程上按按键顺序决定的提交与保持展开面板停留在剩余输入上的前缀提交、只在打开 `keys.backspace_restores_commit` 时由退格撤回提交）、混合模式 `中日` 共用标识与 `→ 日` / `→ 中` 字形切换、固定高度的 `barContainer`（`CandidateBar` + `QuickPasteStrip` + `InlineAutofill`）及快捷输入条按输入框的打字静默、候选栏与展开面板长按查看详情（`CandidateDetailsBar`）、整句与混合模式片段的日文变形解析（`currentFormsTarget`/`focusedFormsTarget`、`openForms`）、所有模式共用的候选过期规则、在键上输入的 Emoji 搜索、按 `Fields` 的判定直接输入与不学习、生效中的设置（SettingsStore）、以 Kotomo 中所选界面语言显示的文字（`getResources`）、Compose 面板的宿主 | `onKey`、`refresh`、`takes`、`suggestMixed`、`commitMixed`、`showDetails`、`showSegmentDetails`、`openForms`、`switchMode`、`applyEngineSettings`、`updateQuickStrip` |
 | `app/src/main/java/com/yuanzhe/kotomo/ime/LearningData.kt` | 清除学习数据（PLAN §8.8）：librime 的用户词典、Mozc 的配置目录、混合模式学到的读法、下一词、上下文记录、个人样本与键盘记忆中学到的部分；在运行中的键盘的引擎线程上或在后台进行；每个存储各自回答结果，在后台线程汇总，设置页据此提示失败并可以再试（重试会把每个存储重新写一遍）；`forgetWord` 用同样的方式汇总一个词在读法、上下文记录和样本里的删除（有单元测试） | `clear`、`forgetWord`、`joined`、`clearFiles`、`forget` |
@@ -85,7 +86,7 @@
 | `app/src/main/java/com/yuanzhe/kotomo/engine/Core.kt`、`Snapshot.kt` | `libkotomo_core.so` 的 Kotlin 外观类（[engine-contract.md](../engine-contract.md)）：在各引擎的函数表之上打开协调层，编码每个请求（每键跨一次 JNI），解码并检查快照（`sentence` 区分整句与前缀候选，`sharedZhJa` 标识中日完全一致表面文字）；过期的更新永不取代较新的更新这条规则（有单元测试） | `Core.open`、`key`、`select`、`alternatives`、`lock`、`lockText`、`restore`、`commitPrefix`、`undo`、`learn`、`refine`、`Core.Options`、`Snapshot.decode`、`Snapshot.replaces` |
 | `app/src/main/java/com/yuanzhe/kotomo/ime/MixedEngine.kt` | 引擎线程上的混合模式：持有协调层，在某个引擎变化时重新打开它，用最小的请求使引擎的组合与键盘的组合保持一致，决定一次提交提交什么（返回包含前缀提交后剩余快照的 `Commit`）；询问单个片段的读法、按候选索引或显式文字/假名/语言锁定片段（`lockText`）、恢复输入串、提交到某个片段为止、撤销一次提交；把组合之前的文字与已学习读法的调整告诉引擎 | `attach`、`type`、`commit`、`Commit`、`alternatives`、`lock`、`lockText`、`commitPrefix`、`undo`、`context`、`learned`、`refine` |
 | `scripts/build-mozc.sh` | 为主机或 Android ABI 构建 Mozc 与胶水层（Android 需要 x86_64 Linux 或 macOS）；把 Android 产物放进 `build/mozc-prebuilt`，并与 `build-lock.json` 比较 | `--abi` |
-| `.github/workflows/mozc.yml` | CI（新的 GitHub 仓库建立之前不运行）：主机测试，以及带哈希清单的 Android Mozc 库产物 | `mozc` |
+| `.github/workflows/mozc.yml` | CI：主机测试，以及带哈希清单的 Android Mozc 库产物 | `mozc` |
 | `app/src/main/java/com/yuanzhe/kotomo/ime/RimeDeploy.kt` | 在独立进程中把 librime 部署到暂存目录、`filesDir/rime` 下的文件布局、模糊音规则文件与编译型词库包源文件（`kotomo_packs_bin.dict.yaml`）及同时记录两者的部署标记、构建的换入、回到预编译数据与部署报告 | `RimeDeployService`、`RimeFiles.promote`、`RimeFiles.writeFuzzy`、`RimeFiles.dropBuild` |
 | `app/src/main/java/com/yuanzhe/kotomo/ime/Fuzzy.kt` | 模糊音（PLAN §9.6）：十一条规则（每条是一对 librime `fuzz` 规则），以及按开启的开关生成的规则文件 `kotomo_fuzzy.yaml`，规则互不连带（决定 16）（纯 Kotlin，有单元测试；同一份文本在 `FuzzyRimeTest` 与语料 T08 中喂给主机上的 librime）；双拼方案（PLAN §10.4：微软、搜狗、小鹤、自然码），其拼写规则写在同一文件中、模糊音规则之后（语料 `chinese+double:`）；中文模式的邻近键纠错（`chinese.key_correction`，反馈 B2），默认打开并属于预构建数据：共享数据里的默认文件 `core/rime/data/kotomo_fuzzy.yaml` 把它打开，应用写的文件会取代它（ADR-016；关闭的语料写作 `chinese+nocorrection`）；由 `KotomoService.syncRimeBuild` 写出并部署 | `FuzzyRule`、`DoublePinyin`、`Fuzzy.yaml` |
 | `app/src/main/java/com/yuanzhe/kotomo/ime/JapaneseFuzzy.kt` | 日语模糊音规则（反馈 B4）：十二条规则，每条有自己的设置键（`japanese.fuzzy.<rule>`）和在协调层选项请求中的位；由协调层应用（`core/mixed/fuzzy_kana.h`），日文模式与混合模式都生效（语料 `+jfuzzy:`） | `JapaneseFuzzyRule`、`JapaneseFuzzyRule.mask` |
