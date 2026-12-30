@@ -52,8 +52,7 @@ class MixedTypingTest {
 
     @Before
     fun selectKotomoInMixedMode() {
-        device.executeShellCommand("ime enable $IME")
-        device.executeShellCommand("ime set $IME")
+        device.selectTestKeyboard()
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
         before = store.current
         KeyboardMemory.get(context).update { m -> m.withApp(context.packageName) { it.copy(pinned = Mode.MIXED) } }
@@ -730,7 +729,6 @@ class MixedTypingTest {
     }
 
     private companion object {
-        const val IME = "com.yuanzhe.kotomo/.ime.KotomoService"
         /** The space and Enter keys' descriptions start with these (R.string.key_space, key_enter; English). */
         const val SPACE = "Space"
         const val ENTER = "Enter"

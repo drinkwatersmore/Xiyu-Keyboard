@@ -9,6 +9,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import com.yuanzhe.kotomo.ime.selectTestKeyboard
 import com.yuanzhe.kotomo.fieldtest.FieldTestActivity
 import com.yuanzhe.kotomo.ime.KeyboardMemory
 import com.yuanzhe.kotomo.ime.Mode
@@ -41,8 +42,7 @@ class DictionaryKeyboardTest {
 
     @Before
     fun selectKotomo() {
-        device.executeShellCommand("ime enable $IME")
-        device.executeShellCommand("ime set $IME")
+        device.selectTestKeyboard()
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
         memory.update { m -> m.withApp(app) { it.copy(pinned = Mode.CHINESE) } }
     }
@@ -118,7 +118,6 @@ class DictionaryKeyboardTest {
     }
 
     private companion object {
-        const val IME = "com.yuanzhe.kotomo/.ime.KotomoService"
         /** The space key's description starts with this (R.string.key_space, English). */
         const val SPACE = "Space"
         const val WAIT_MS = 5000L

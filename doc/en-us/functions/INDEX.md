@@ -7,6 +7,7 @@ side effects and notes where non-trivial).
 | Module / file | Role | Start with |
 |---|---|---|
 | `tool/CheckDocs.java` | Documentation mirror and link check | `main`, `read` |
+| `app/src/androidTest/java/com/yuanzhe/kotomo/ime/TestKeyboard.kt` | Select the instrumented app’s input method when the upstream keyboard is installed on the same device | `selectTestKeyboard` |
 | `app/build.gradle.kts` | Android app build: SDK levels, version, R8, release signing from `key.properties` | `xiyuPreview`, `signingConfigs`, `buildTypes` |
 | `app/src/main/baseline-prof.txt` | Names our own classes for the phone to compile ahead of time, so an APK installed by hand does not run interpreted at first | `HSPL` rules |
 | `build-lock.json` | Toolchain, upstream and data-source versions with download hashes | `toolchain` |

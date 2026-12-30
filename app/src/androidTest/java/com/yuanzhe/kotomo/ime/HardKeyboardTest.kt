@@ -37,8 +37,7 @@ class HardKeyboardTest {
 
     @Before
     fun hardKeyboardOnly() {
-        device.executeShellCommand("ime enable $IME")
-        device.executeShellCommand("ime set $IME")
+        device.selectTestKeyboard()
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 0")
     }
 
@@ -144,7 +143,6 @@ class HardKeyboardTest {
     }
 
     private companion object {
-        const val IME = "com.yuanzhe.kotomo/.ime.KotomoService"
         const val ATTEMPTS = 3
         const val SETTLE_MS = 1500L
         const val READ_MS = 700L

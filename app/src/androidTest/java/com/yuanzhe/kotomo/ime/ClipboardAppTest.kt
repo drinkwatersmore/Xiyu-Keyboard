@@ -50,8 +50,7 @@ class ClipboardAppTest {
 
     @Before
     fun selectKotomo() {
-        device.executeShellCommand("ime enable $IME")
-        device.executeShellCommand("ime set $IME")
+        device.selectTestKeyboard()
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
         clearSystemClipboard()
     }
@@ -363,7 +362,6 @@ class ClipboardAppTest {
     }
 
     private companion object {
-        const val IME = "com.yuanzhe.kotomo/.ime.KotomoService"
         const val PREFIX = "Kotomo clipboard test"
         const val WAIT_MS = 5000L
         const val POLL_MS = 200L

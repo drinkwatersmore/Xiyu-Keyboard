@@ -43,8 +43,7 @@ class FuzzySettingsTest {
 
     @Before
     fun selectKotomo() {
-        device.executeShellCommand("ime enable $IME")
-        device.executeShellCommand("ime set $IME")
+        device.selectTestKeyboard()
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
         KeyboardMemory.get(context).update { m -> m.withApp(context.packageName) { it.copy(pinned = Mode.CHINESE) } }
     }
@@ -208,7 +207,6 @@ class FuzzySettingsTest {
     }
 
     private companion object {
-        const val IME = "com.yuanzhe.kotomo/.ime.KotomoService"
         /** The space key's description starts with this (R.string.key_space, English). */
         const val SPACE = "Space"
         /** The expanded candidate panel's way back (R.string.candidates_collapse, English). */

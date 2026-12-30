@@ -33,8 +33,7 @@ class LatencyTest {
 
     @Before
     fun selectKotomo() {
-        device.executeShellCommand("ime enable $IME")
-        device.executeShellCommand("ime set $IME")
+        device.selectTestKeyboard()
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
     }
 
@@ -100,7 +99,6 @@ class LatencyTest {
     }
 
     private companion object {
-        const val IME = "com.yuanzhe.kotomo/.ime.KotomoService"
         const val SPACE = "Space"
         const val WAIT_MS = 8000L
         const val SETTLE_MS = 2000L

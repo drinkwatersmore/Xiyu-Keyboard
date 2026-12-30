@@ -6,6 +6,7 @@
 | 模块 / 文件 | 职责 | 从这里开始 |
 |---|---|---|
 | `tool/CheckDocs.java` | 文档镜像与链接检查 | `main`、`read` |
+| `app/src/androidTest/java/com/yuanzhe/kotomo/ime/TestKeyboard.kt` | 让设备测试选择被测应用的输入法服务，避免切换到同机安装的上游键盘 | `selectTestKeyboard` |
 | `app/build.gradle.kts` | Android 应用构建：SDK 级别、版本号、R8、从 `key.properties` 读取 release 签名 | `xiyuPreview`、`signingConfigs`、`buildTypes` |
 | `app/src/main/baseline-prof.txt` | 列出应用自己的类，让手机提前编译，手动安装的 APK 不会一开始就解释执行 | `HSPL` 规则 |
 | `build-lock.json` | 工具链、上游与数据源的版本及下载哈希 | `toolchain` |

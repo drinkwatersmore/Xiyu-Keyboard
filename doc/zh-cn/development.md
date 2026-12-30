@@ -64,6 +64,8 @@ JetBrains 运行时没有，运行 `build-mozc.sh` 时不要设置 `JAVA_HOME`�
 
 ## 模拟器
 
+设备测试通过被测应用的包名和 `KotomoService` 的完整类名选择输入法。下列手动命令适用于普通调试构建。
+
 ```bash
 emulator -avd <avd> -no-snapshot &                       # an API 37 image supporting arm64-v8a and 16 KB pages
 adb install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk

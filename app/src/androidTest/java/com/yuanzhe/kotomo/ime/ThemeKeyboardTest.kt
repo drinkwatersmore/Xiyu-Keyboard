@@ -45,8 +45,7 @@ class ThemeKeyboardTest {
     /** Makes Kotomo the keyboard. */
     @Before
     fun selectKotomo() {
-        device.executeShellCommand("ime enable $IME")
-        device.executeShellCommand("ime set $IME")
+        device.selectTestKeyboard()
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
     }
 
@@ -145,7 +144,6 @@ class ThemeKeyboardTest {
         abs(Color.red(a) - Color.red(b)) + abs(Color.green(a) - Color.green(b)) + abs(Color.blue(a) - Color.blue(b))
 
     private companion object {
-        const val IME = "com.yuanzhe.kotomo/.ime.KotomoService"
         const val RED = 0xFFD02020.toInt()
         const val BLUE = 0xFF2040D0.toInt()
         const val WAIT_MS = 10_000L

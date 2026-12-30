@@ -40,8 +40,7 @@ class TranslateTest {
     /** Makes Kotomo the keyboard. */
     @Before
     fun selectKotomo() {
-        device.executeShellCommand("ime enable $IME")
-        device.executeShellCommand("ime set $IME")
+        device.selectTestKeyboard()
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
         // A clip copied by an earlier test brings the quick-paste strip, which moves the bar.
         instrumentation.runOnMainSync { instrumentation.targetContext.getSystemService(android.content.ClipboardManager::class.java).clearPrimaryClip() }
@@ -166,7 +165,6 @@ class TranslateTest {
     }
 
     private companion object {
-        const val IME = "com.yuanzhe.kotomo/.ime.KotomoService"
         /** The space key's description starts with this (R.string.key_space, English). */
         const val SPACE = "Space"
         const val WAIT_MS = 10_000L

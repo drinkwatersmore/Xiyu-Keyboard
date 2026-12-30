@@ -35,8 +35,7 @@ class LayoutsTest {
 
     @Before
     fun selectKotomo() {
-        device.executeShellCommand("ime enable $IME")
-        device.executeShellCommand("ime set $IME")
+        device.selectTestKeyboard()
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
         before = store.current
     }
@@ -98,7 +97,6 @@ class LayoutsTest {
     }
 
     private companion object {
-        const val IME = "com.yuanzhe.kotomo/.ime.KotomoService"
         /** The floating grip's description (R.string.float_grip, English). */
         const val GRIP = "Move the keyboard"
         const val WAIT_MS = 5000L

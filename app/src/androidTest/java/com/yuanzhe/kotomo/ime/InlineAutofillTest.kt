@@ -38,8 +38,7 @@ class InlineAutofillTest {
 
     @Before
     fun useFakeService() {
-        device.executeShellCommand("ime enable $IME")
-        device.executeShellCommand("ime set $IME")
+        device.selectTestKeyboard()
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
         previous = device.executeShellCommand("settings get secure autofill_service").trim()
         device.executeShellCommand("settings put secure autofill_service ${context.packageName}/${FakeAutofillService::class.java.name}")
@@ -136,7 +135,6 @@ class InlineAutofillTest {
     }
 
     private companion object {
-        const val IME = "com.yuanzhe.kotomo/.ime.KotomoService"
         const val WAIT_MS = 5000L
         const val SETTLE_MS = 1000L
     }

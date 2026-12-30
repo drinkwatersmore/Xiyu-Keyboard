@@ -81,6 +81,8 @@ asks for that do not exist yet.
 
 ## Emulator
 
+Device tests select the input method using the target application ID and the full class name of `KotomoService`. The manual commands below assume a standard debug build.
+
 ```bash
 emulator -avd <avd> -no-snapshot &                       # an API 37 image supporting arm64-v8a and 16 KB pages
 adb install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk

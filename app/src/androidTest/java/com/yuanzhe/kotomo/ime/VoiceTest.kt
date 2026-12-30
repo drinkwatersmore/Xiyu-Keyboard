@@ -41,8 +41,7 @@ class VoiceTest {
 
     @Before
     fun selectKotomo() {
-        device.executeShellCommand("ime enable $IME")
-        device.executeShellCommand("ime set $IME")
+        device.selectTestKeyboard()
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
     }
 
@@ -128,7 +127,6 @@ class VoiceTest {
     )
 
     private companion object {
-        const val IME = "com.yuanzhe.kotomo/.ime.KotomoService"
         const val WAIT_MS = 8000L
         const val SHORT_MS = 2500L
         const val QUICK_PASTE_MS = 65_000L

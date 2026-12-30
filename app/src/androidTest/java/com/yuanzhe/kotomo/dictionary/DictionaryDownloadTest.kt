@@ -12,6 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import com.yuanzhe.kotomo.ime.selectTestKeyboard
 import com.yuanzhe.kotomo.fieldtest.FieldTestActivity
 import kotlinx.coroutines.runBlocking
 import com.yuanzhe.kotomo.settings.SettingsStore
@@ -46,8 +47,7 @@ class DictionaryDownloadTest {
 
     @Before
     fun selectKotomo() {
-        device.executeShellCommand("ime enable $IME")
-        device.executeShellCommand("ime set $IME")
+        device.selectTestKeyboard()
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
         // Space commits the first candidate, so a word is typed by its letters and one space.
         before = settings.current
@@ -147,7 +147,6 @@ class DictionaryDownloadTest {
     }
 
     private companion object {
-        const val IME = "com.yuanzhe.kotomo/.ime.KotomoService"
         const val SPACE = "Space"
         const val TAG = "KotomoDownload"
         const val WAIT_MS = 5000L

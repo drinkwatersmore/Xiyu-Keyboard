@@ -37,8 +37,7 @@ class StylusTest {
 
     @Before
     fun prepare() {
-        device.executeShellCommand("ime enable $IME")
-        device.executeShellCommand("ime set $IME")
+        device.selectTestKeyboard()
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
         device.executeShellCommand("settings put secure stylus_handwriting_enabled 1")
         KeyboardMemory.get(context).update { m -> m.withApp(context.packageName) { it.copy(pinned = Mode.CHINESE) } }
@@ -103,7 +102,6 @@ class StylusTest {
     }
 
     private companion object {
-        const val IME = "com.yuanzhe.kotomo/.ime.KotomoService"
         const val WAIT_MS = 8000L
         const val SETTLE_MS = 1500L
         const val STROKE_MS = 600

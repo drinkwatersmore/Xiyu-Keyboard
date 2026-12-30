@@ -40,8 +40,7 @@ class FieldTypingTest {
     /** Makes Kotomo the keyboard. */
     @Before
     fun selectKotomo() {
-        device.executeShellCommand("ime enable $IME")
-        device.executeShellCommand("ime set $IME")
+        device.selectTestKeyboard()
         device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
     }
 
@@ -1076,7 +1075,6 @@ class FieldTypingTest {
     }
 
     private companion object {
-        const val IME = "com.yuanzhe.kotomo/.ime.KotomoService"
         /** The space key's description starts with this (R.string.key_space, English). */
         const val SPACE = "Space"
         /** The Enter key's description starts with this (R.string.key_enter, English). */
