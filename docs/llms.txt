@@ -1,0 +1,28 @@
+# Xiyu · Chinese, English and Japanese keyboard for Android
+
+> Xiyu is an offline Android keyboard for Chinese, English and Japanese. Mix Pinyin and romaji in a sentence and rank candidates on your device.
+
+Android 8.0+ on arm64-v8a. Package com.yuanzhe.kotomo.xiyu. Independent modification of YuanZhe-99’s Kotomo v0.1.8. GPL-3.0 with separate third-party terms. Ordinary typing is local. Online features can send submitted text to the chosen provider.
+
+## Verified release
+
+- [v0.0.2](https://github.com/drinkwatersmore/xiyu/releases/tag/v0.0.2)
+- [xiyu-0.0.2-arm64-v8a.apk](https://github.com/drinkwatersmore/xiyu/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk) · 123,321,306 bytes
+- SHA-256 · ab8a9ff8ec2e5cb583d409cc64d0766be10d55bcb552190c2828b0ef080c9b15
+- [License](https://github.com/drinkwatersmore/xiyu/blob/main/LICENSE)
+- [Repository](https://github.com/drinkwatersmore/xiyu)
+
+## Documentation
+
+- [简体中文 · 首页](https://drinkwatersmore.github.io/xiyu/)
+- [简体中文 · 下载](https://drinkwatersmore.github.io/xiyu/download.html)
+- [简体中文 · 安装教程](https://drinkwatersmore.github.io/xiyu/install.html)
+- [简体中文 · 常见问题](https://drinkwatersmore.github.io/xiyu/faq.html)
+- [English · Overview](https://drinkwatersmore.github.io/xiyu/en/)
+- [English · Download](https://drinkwatersmore.github.io/xiyu/en/download.html)
+- [English · Setup](https://drinkwatersmore.github.io/xiyu/en/install.html)
+- [English · FAQ](https://drinkwatersmore.github.io/xiyu/en/faq.html)
+- [日本語 · 概要](https://drinkwatersmore.github.io/xiyu/ja/)
+- [日本語 · ダウンロード](https://drinkwatersmore.github.io/xiyu/ja/download.html)
+- [日本語 · 導入方法](https://drinkwatersmore.github.io/xiyu/ja/install.html)
+- [日本語 · よくある質問](https://drinkwatersmore.github.io/xiyu/ja/faq.html)

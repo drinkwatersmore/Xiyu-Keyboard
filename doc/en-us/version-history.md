@@ -1,6 +1,6 @@
 # Version history
 
-## 汐语 (Xiyu) 0.0.2 (not released)
+## 汐语 (Xiyu) 0.0.2 (2026-12-28)
 
 - The 9-key layout and the 12-key kana layout are gone: the pages, the tool, the settings, the Mixed 9-key decoder (`core/mixed/t9*`), librime's 9-key schemas and `t9.klx`. The old settings for them are ignored and the letter keys come back; learned readings are kept. Contract version 13.
 - Every setting is written anew ([settings-format.md](settings-format.md)): each option is data (`OptionPages.kt`), only those that do something are left, and there are new ones for gestures, the keys' look, vibration and sound, learning and voice typing; old values that still have a counterpart are read as before.

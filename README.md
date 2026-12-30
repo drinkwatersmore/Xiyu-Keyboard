@@ -1,94 +1,94 @@
-# 汐语 Xiyu
+**简体中文** · [English](README.en.md) · [日本語](README.ja.md)
 
-**一个键盘，中文、English、日本語 —— 一句话里混着打也行。**
-**One Android keyboard for Chinese, English and Japanese — even in one sentence.**
+# 汐语 Xiyu｜Android 中英日混合输入法
 
-汐语是 [Kotomo](https://github.com/YuanZhe-99/Kotomo)（作者 YuanZhe-99）的修改版，基于 Kotomo v0.1.8，
-同样以 GPL-3.0 发布。它不是 Kotomo 原版，问题请在本仓库反馈。
+想输入「池袋に買いに行こう」，却只记得“池袋”的拼音？在汐语的混合模式下试试 `chidai ni kai ni ikou`。中文拼音、英文、日语罗马字可以在同一个键盘连续输入，日常打字支持离线转换。
 
-Xiyu is a modified version of [Kotomo](https://github.com/YuanZhe-99/Kotomo) v0.1.8 by YuanZhe-99,
-released under the same GPL-3.0. It is not the original app; please report issues here.
+[![下载安卓 APK](docs/assets/download-zh-Hans.svg)](https://github.com/drinkwatersmore/xiyu/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk)
 
-## 主题展示 · Themes
+**[xiyu-0.0.2-arm64-v8a.apk](https://github.com/drinkwatersmore/xiyu/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk)** · [v0.0.2](https://github.com/drinkwatersmore/xiyu/releases/tag/v0.0.2) · 117.6 MiB · Android 8.0+ · arm64-v8a · [GPL-3.0](LICENSE)
 
-### 潮汐玻璃 · 浅色 · Tidal Glass · Light
-![Tidal Glass Light](docs/screenshots/theme-tidal-light.png)
+下载上方 **APK**，GitHub 的 Source code (zip) 是源码包。汐语由 [YuanZhe-99 的 Kotomo v0.1.8](https://github.com/YuanZhe-99/Kotomo) 修改而来，独立维护。第三方词库与组件各自保留原许可。
 
-### 柔光 · 深色 · Soft Light · Dark
-![Soft Light Dark](docs/screenshots/theme-soft-dark.png)
+## 如何在 Android 上启用汐语？
 
-### 磨砂 · 深色 · Frosted · Dark
-![Frosted Dark](docs/screenshots/theme-frosted-dark.png)
+1. 确认手机系统支持 **arm64-v8a**，Android 8.0（API 26）或更高。安装 `xiyu-0.0.2-arm64-v8a.apk`，打开应用 `xiyu`。
+2. 点**打开键盘设置**，在系统输入法列表中启用汐语。系统可能以 `xiyu` 显示应用名。阅读系统提示，确认信任后再启用。
+3. 回到应用，点**选择键盘**，将汐语设为当前输入法。仅启用后，系统可能仍在使用原键盘。
+4. 打开备忘录的普通文本框，选择**混合**模式，输入 `coffee`。查看候选栏中的英文与片假名，再试试下面的整句。
 
-### 珍珠 · 深色 · Pearl · Dark
-![Pearl Dark](docs/screenshots/theme-pearl-dark.png)
+## 拼音、英文和罗马字怎么混打？
 
-### 极光 · 浅色 · Aurora · Light
-![Aurora Light](docs/screenshots/theme-aurora-light.png)
+| 输入 | 候选示例 | 适用场景 |
+| --- | --- | --- |
+| `ai` | 爱、AI、愛 | 同一串字母的不同语言候选 |
+| `coffee` | coffee、コーヒー | 英文单词与日语外来语 |
+| `sakura` | 桜、さくら、サクラ | 汉字、平假名和片假名 |
+| `wo xihuan ai` | 我喜欢爱、我喜欢AI | 中文句子里保留英文缩写 |
+| `chidai ni kai ni ikou` | 池袋に買いに行こう | 地名用拼音，后半句用日语罗马字 |
 
-### 潮汐玻璃 · 深色 · Tidal Glass · Dark
-![Tidal Glass Dark](docs/screenshots/theme-tidal-dark.png)
+例子来自仓库的[转换语料](tests/conversion/corpus.tsv)和[混合模式基线](tests/conversion/baseline-mixed.tsv)。实际候选和顺序会受语言开关、上下文与本机学习影响。可长按候选查看详情，滑动空格键移动光标。
 
-## 关于开发 · About Development
+## 两种玻璃主题
 
-**本项目完全由 Grok、ChatGPT、Claude 和 Gemini 一起开发完成。**  
-作者本人在此项目中没有动过任何代码，全程基于 AI（vibe coding）完成。  
+经典玻璃可选极光、柔光、磨砂、珍珠四种背景。潮汐玻璃在按下和松开按键时有水滴动效。两种主题都支持浅色和深色。
 
-如果对项目有什么不满或想吐槽的地方，可以告诉我哦～  
-请温柔一点，不要骂作者啦（鞠躬）
+| 潮汐玻璃 · 浅色 | 柔光 · 深色 | 磨砂 · 深色 |
+| --- | --- | --- |
+| ![潮汐玻璃 · 浅色](docs/screenshots/theme-tidal-light.png) | ![柔光 · 深色](docs/screenshots/theme-soft-dark.png) | ![磨砂 · 深色](docs/screenshots/theme-frosted-dark.png) |
 
-**This project was completely developed by Grok, ChatGPT, Claude, and Gemini together.**  
-The author did not touch any code in this project; it was entirely based on AI (vibe coding).  
+| 珍珠 · 深色 | 极光 · 浅色 | 潮汐玻璃 · 深色 |
+| --- | --- | --- |
+| ![珍珠 · 深色](docs/screenshots/theme-pearl-dark.png) | ![极光 · 浅色](docs/screenshots/theme-aurora-light.png) | ![潮汐玻璃 · 深色](docs/screenshots/theme-tidal-dark.png) |
 
-If you have any complaints or feedback, feel free to share~  
-Please be kind and don't be too harsh on the author (bow)
+## 和 Kotomo 有什么区别？
 
-## 特点 · Features
+中英日混合输入继承自 Kotomo。汐语 v0.0.2 调整了键盘面板与设置页，保留经典玻璃和潮汐玻璃，使用 Mitsu 0.7.0 在设备端调整候选顺序。应用包名为 `com.yuanzhe.kotomo.xiyu`。完整变更见 [中文](doc/zh-cn/version-history.md) · [English](doc/en-us/version-history.md)。
 
-- **三语混打，整句转换**：拼音、英文和日语罗马字在同一个键盘上直接打，不用切换。`chidai ni kai ni ikou`
-  整句转成 池袋に買いに行こう；`ai` 同时给出 爱 / AI / 愛 / あい。
-  Pinyin, English and romaji on one keyboard, converted as a whole sentence.
-- **两种玻璃主题**：经典玻璃（极光、柔光、磨砂、珍珠四种背景可选）和潮汐玻璃（液态玻璃，按下也透，按键预览是从键上拉出的水滴）。
-  Two glass themes that differ in structure, not just colour: Classic (four backdrops) and Tidal (liquid glass).
-- **本机自学习**：候选重排和自学习由 Mitsu 在手机上完成，学到的内容可以查看、删除和清空。
-  On-device ranking and learning (Mitsu); everything learned can be reviewed, deleted or cleared.
-- **离线优先**：打字不需要网络，打的字不离开手机，没有统计和遥测。
-  Typing works offline; nothing you type leaves the device.
+## 常见问题
 
-完整的改动记录 · Full change log: [doc/zh-cn/version-history.md](doc/zh-cn/version-history.md) ·
-[doc/en-us/version-history.md](doc/en-us/version-history.md)
+### 为什么安装后还是原来的输入法？
 
-## 安装 · Install
+系统把“允许使用”和“当前使用”分成两步。回到汐语点“选择键盘”，再到普通文本框试打。密码框不适合测试学习和联想。
 
-在 [Releases](../../releases) 下载 `xiyu-0.0.2-arm64-v8a.apk`（只支持 arm64 手机），安装后在系统设置里启用“汐语”。
-Download the APK from Releases (arm64 only) and enable Xiyu in the system keyboard settings.
+### 支持九键拼音或日语十二键吗？
 
-## 从源码构建 · Build from source
+v0.0.2 已移除九键和日语十二键布局。中文使用字母键盘输入拼音，日语可以使用罗马字。
 
-1. 克隆本仓库后，初始化子模块（版本锁定在 `build-lock.json`）：
-   ```bash
-   git submodule update --init --recursive
-   ```
-   如果你是从源码压缩包新建的仓库（没有子模块记录），先运行一次
-   `bash scripts/setup-submodules.sh`，它会登记 11 个子模块并检出到锁定的提交。
-2. 准备预编译数据并打包：照 [MOD-BUILD.md](MOD-BUILD.md)（Rime 预编译、词库、Mozc 数据，以及 Windows 上 PATH 里需要 git）。
-3. `./gradlew assembleRelease`
+### 打字需要联网吗？在线 AI 会收到什么？
 
-Details for the toolchain: [doc/en-us/development.md](doc/en-us/development.md).
+普通打字和候选重排可在本机完成。词库与模型下载会联网。主动使用在线写作或翻译时，提交的内容会发给所配置的服务。使用前请确认服务和输入内容。参见[隐私说明](PRIVACY_POLICY.md)和[在线服务实现](app/src/main/java/com/yuanzhe/kotomo/ai/RemoteChat.kt)。
 
-## 隐私 · Privacy
+### 怎么删除学过的词？
 
-打字在本机完成，网络只用于你自己发起的下载（词库、语音模型、离线写作模型）和你主动开启的在线功能。
-见 [PRIVACY_POLICY.md](PRIVACY_POLICY.md)。
+在汐语设置里搜索“学习”，可以查看和删除学到的读法。需要全部重置时，先阅读“清除学习数据”的确认提示。密码框、要求不学习的输入框和无痕模式不参与学习。
 
-## 许可证与致谢 · License and credits
+### 从 0.0.1 升级，为什么出现两个应用？
 
-- 汐语与 Kotomo 一样以 [GPL-3.0](LICENSE) 发布。
-- Mitsu（`third_party/mitsu`，候选重排与自学习）以 GPL-3.0 发布，Copyright © Mitsu authors。
-- Kotomo 由 YuanZhe-99 开发；汐语在其 v0.1.8 的基础上修改，改动见版本记录。
-- 第三方代码、词库数据和字体的许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与
-  [doc/en-us/third-party.md](doc/en-us/third-party.md)。
-- 交互设计参考了 Gboard、玛嗒玛嗒、微软拼音、搜狗输入法、SwiftKey 和 Google 日本語入力；汐语与它们没有任何关联，
-  也没有使用它们的代码、词库或图片。
+0.0.1 和 mod18 使用旧包名 `com.yuanzhe.kotomo.mod2`。请先从旧版导出备份，在新版恢复并确认数据，再决定是否保留旧版。
 
-Product names are trademarks of their owners; Android is a trademark of Google LLC.
+## 校验与源码构建
+
+v0.0.2 的 APK 为 123,321,306 字节，versionCode 为 32。可用 `sha256sum` 或 PowerShell 的 `Get-FileHash` 对照 SHA-256。
+
+```text
+ab8a9ff8ec2e5cb583d409cc64d0766be10d55bcb552190c2828b0ef080c9b15
+```
+
+开发者请使用 JDK 21 和 [build-lock.json](build-lock.json) 记录的工具链。当前源码含 `.gitmodules`，但没有登记子模块提交。请在全新克隆中按锁定版本恢复 11 个子模块，脚本会修改本地 Git 索引。
+
+```bash
+git clone https://github.com/drinkwatersmore/xiyu.git
+cd xiyu
+bash scripts/setup-submodules.sh
+```
+
+按 [MOD-BUILD.md](MOD-BUILD.md) 和[开发说明](doc/en-us/development.md)准备 Rime、Mozc、词库和原生依赖，再执行 `bash gradlew assembleRelease`。现有 APK 的部分预编译组件复用了 0.0.1 的构建产物，未验证可逐字节复现。
+
+## 许可、开发说明与反馈
+
+汐语与 Kotomo 使用 [GPL-3.0](LICENSE)。Mitsu © Mitsu authors，见 [Mitsu 许可](third_party/mitsu/LICENSE)。其他组件、数据和字体见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [Third-party components](doc/en-us/third-party.md)。
+
+交互设计参考 Gboard、玛嗒玛嗒、微软拼音、搜狗输入法、SwiftKey 和 Google 日本語入力。项目与这些产品无隶属关系，未取用其代码、词库或图片。产品名归各权利人所有，Android 是 Google LLC 的商标。
+
+**作者的话**　汐语的修改由 Grok、ChatGPT、Claude 和 Gemini 协助完成，作者本人没有手写代码。有建议欢迎到 [汐语 Issues](https://github.com/drinkwatersmore/xiyu/issues) 留言，附上 Android 版本、输入模式和脱敏后的复现步骤。请温柔一点，不要骂作者啦（鞠躬）。
