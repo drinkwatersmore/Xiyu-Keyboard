@@ -1,12 +1,12 @@
-[简体中文](README.md) · [English](README.en.md) · **日本語**
+[简体中文](README.md) · [English](README.en.md) · **日本語** · [公式サイト](https://drinkwatersmore.github.io/Xiyu-Keyboard/ja/)
 
-# 汐语 Xiyu｜中国語・英語・日本語を混ぜて打てる Android キーボード
+# Xiyu Keyboard（汐语输入法）｜中国語・英語・日本語を混ぜて打てる Android キーボード
 
 「池袋」の日本語の読みが分からなくても、ピンインが分かれば `chidai ni kai ni ikou` で「池袋に買いに行こう」と入力できます。汐语は、中国語のピンイン、英語、日本語のローマ字を同じキーボードで続けて打てる Android 向けの多言語 IME です。通常の入力はオフラインで行えます。
 
-[![APK を入手](docs/assets/download-ja.svg)](https://github.com/drinkwatersmore/xiyu/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk)
+[![APK を入手](docs/assets/download-ja.svg)](https://github.com/drinkwatersmore/Xiyu-Keyboard/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk)
 
-**[xiyu-0.0.2-arm64-v8a.apk](https://github.com/drinkwatersmore/xiyu/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk)** · [v0.0.2](https://github.com/drinkwatersmore/xiyu/releases/tag/v0.0.2) · 117.6 MiB · Android 8.0+ · arm64-v8a · [GPL-3.0](LICENSE)
+**[xiyu-0.0.2-arm64-v8a.apk](https://github.com/drinkwatersmore/Xiyu-Keyboard/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk)** · [v0.0.2](https://github.com/drinkwatersmore/Xiyu-Keyboard/releases/tag/v0.0.2) · 117.6 MiB · Android 8.0+ · arm64-v8a · [GPL-3.0](LICENSE)
 
 上の **APK** をインストールしてください。Source code (zip) はソースコードです。汐语は [YuanZhe-99 氏の Kotomo v0.1.8](https://github.com/YuanZhe-99/Kotomo) を改変した独立プロジェクトです。外部の辞書や部品にはそれぞれのライセンスが適用されます。
 
@@ -78,8 +78,8 @@ ab8a9ff8ec2e5cb583d409cc64d0766be10d55bcb552190c2828b0ef080c9b15
 Git、Python 3、JDK 21 と [build-lock.json](build-lock.json) に記載のツールを用意します。次の手順で指定のサブモジュール 11 件を取得できます。スクリプトを含む GitHub のソース ZIP では、展開先のルートで最後の行だけを実行します。そこで Git を初期化し、サブモジュールを登録します。Windows では `py -3 scripts/setup-submodules.py` を使えます。
 
 ```bash
-git clone https://github.com/drinkwatersmore/xiyu.git
-cd xiyu
+git clone https://github.com/drinkwatersmore/Xiyu-Keyboard.git
+cd Xiyu-Keyboard
 python3 scripts/setup-submodules.py
 ```
 
@@ -91,4 +91,4 @@ python3 scripts/setup-submodules.py
 
 操作設計では Gboard、玛嗒玛嗒、Microsoft Pinyin、搜狗输入法、SwiftKey、Google 日本語入力を参考にしました。これらの製品との提携はなく、コード、辞書、画像も使用していません。各製品名は各権利者に帰属します。Android は Google LLC の商標です。
 
-**作者より**　汐语の変更部分は Grok、ChatGPT、Claude、Gemini が実装し、私はコードを手書きしていません。ご意見はお手柔らかに。問題があれば個人情報を除き、Android のバージョン、入力モード、再現手順を [汐语の Issues](https://github.com/drinkwatersmore/xiyu/issues) にお寄せください。
+**作者より**　汐语の変更部分は Grok、ChatGPT、Claude、Gemini が実装し、私はコードを手書きしていません。ご意見はお手柔らかに。問題があれば個人情報を除き、Android のバージョン、入力モード、再現手順を [汐语の Issues](https://github.com/drinkwatersmore/Xiyu-Keyboard/issues) にお寄せください。

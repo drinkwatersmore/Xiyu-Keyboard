@@ -35,7 +35,7 @@ cmake -S core/mixed -B build/host/mixed -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build/host/mixed --target kotomo_lexicon_compile
 build/host/mixed/kotomo_lexicon_compile build/lexicon/pinyin-ja.tsv build/lexicon/en-ja.tsv build/lexicon/cross.klx
 mkdir -p .deps
-curl -fL --retry 3 https://github.com/drinkwatersmore/xiyu/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk -o .deps/xiyu-0.0.2.apk
+curl -fL --retry 3 https://github.com/drinkwatersmore/Xiyu-Keyboard/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk -o .deps/xiyu-0.0.2.apk
 python3 scripts/prepare-runtime.py .deps/xiyu-0.0.2.apk --with-mozc
 export KOTOMO_REQUIRE_MOZC=1 KOTOMO_REQUIRE_RIME_PREBUILT=1 KOTOMO_REQUIRE_LEXICON=1
 ./gradlew testDebugUnitTest assembleRelease

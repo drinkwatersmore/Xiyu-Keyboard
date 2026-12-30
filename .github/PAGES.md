@@ -1,6 +1,6 @@
-# 静态站维护与可选发布
+# 汐语输入法 Xiyu Keyboard 官网维护
 
-本站使用原生 HTML 和 CSS。页面在 `docs/`，中文位于根目录，英文和日文分别位于 `en/` 和 `ja/`。每种语言包含首页、下载、安装和常见问题。无需打包，也没有自动发布工作流。
+本站使用原生 HTML 和 CSS。页面在 `docs/`，中文位于根目录，英文和日文分别位于 `en/` 和 `ja/`。每种语言包含首页、下载、安装和常见问题。GitHub Pages 从 `main` 的 `/docs` 自动发布，无需打包。
 
 ## 本地预览
 
@@ -10,13 +10,13 @@
 python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-## 仓库所有者决定发布后
+## 发布与收录
 
-1. 核对 [GitHub Pages 发布说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。当前预设网址为 `https://drinkwatersmore.github.io/xiyu/`。若改用别的域名或路径，先替换 HTML、JSON-LD、站点地图、robots 和 llms 中的绝对地址。切勿误改 GitHub 附件链接。
-2. 在 Settings → Pages 选择 Deploy from a branch，指定 `main` 与 `/docs`，保存。此后推送到所选分支可能触发更新。确认 12 个页面均可打开后再填写 Homepage。
-3. 在 Google Search Console 和 Bing Webmaster Tools 添加上述网址前缀。使用 HTML 标签验证时，在 `docs/index.html` 内查找 `google-site-verification` 和 `msvalidate.01`，用平台给出的标签替换整行注释，再部署、验证。不要填入访问令牌或其他私钥。
-4. 在两个站长平台分别提交 `https://drinkwatersmore.github.io/xiyu/sitemap.xml`。项目子目录里的 `robots.txt` 供参考。爬虫只会把主机根目录的 `/robots.txt` 当作规则文件。若管理同账号根站，将 Sitemap 行合并到已有根文件，保留其他项目规则。
-5. `llms.txt` 是可选索引。搜索、引用和推荐仍取决于各服务的收录规则与查询内容。
+1. [官网](https://drinkwatersmore.github.io/Xiyu-Keyboard/)使用 GitHub Pages 的 [Deploy from a branch](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。仓库名、网址和所有站内绝对地址的大小写应保持一致。
+2. 旧版官网入口由[账号主页仓库](https://github.com/drinkwatersmore/drinkwatersmore.github.io)的 `docs/xiyu/` 维护。路径变化时，保留 12 个页面与同语种页面的对应关系。不要重新创建名为 `xiyu` 的仓库，以免切断原仓库及 APK 地址的跳转。
+3. 在 Google Search Console 和 Bing Webmaster Tools 添加 `https://drinkwatersmore.github.io/Xiyu-Keyboard/` 网址前缀。HTML 标签验证时，将 `docs/index.html` 的 `google-site-verification` 和 `msvalidate.01` 注释换成各平台提供的标签，部署后再验证。不要填写访问令牌或私钥。
+4. 向站长平台提交[站点地图](https://drinkwatersmore.github.io/Xiyu-Keyboard/sitemap.xml)。爬虫读取的是[主机根目录规则](https://drinkwatersmore.github.io/robots.txt)。项目中的 `robots.txt` 只保留项目路径和地图信息，迁移网址时两处一起检查。
+5. `llms.txt` 是可选索引。搜索、引用和推荐取决于各服务的收录规则与查询内容。
 
 ## 更新检查
 

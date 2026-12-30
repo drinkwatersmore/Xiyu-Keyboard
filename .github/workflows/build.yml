@@ -264,7 +264,7 @@ jobs:
       - name: Restore Xiyu runtimes and Japanese user dictionary
         run: |
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/xiyu-0.0.2.apk" \
-            https://github.com/drinkwatersmore/xiyu/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk
+            https://github.com/drinkwatersmore/Xiyu-Keyboard/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk
           python3 scripts/prepare-runtime.py "$RUNNER_TEMP/xiyu-0.0.2.apk"
 
       # All pull requests and builds without signing credentials produce an unsigned release APK.

@@ -1,12 +1,12 @@
-**简体中文** · [English](README.en.md) · [日本語](README.ja.md)
+**简体中文** · [English](README.en.md) · [日本語](README.ja.md) · [官网](https://drinkwatersmore.github.io/Xiyu-Keyboard/)
 
-# 汐语 Xiyu｜Android 中英日混合输入法
+# 汐语输入法 Xiyu Keyboard｜Android 中英日混合输入法
 
 想输入「池袋に買いに行こう」，却只记得“池袋”的拼音？在汐语的混合模式下试试 `chidai ni kai ni ikou`。中文拼音、英文、日语罗马字可以在同一个键盘连续输入，日常打字支持离线转换。
 
-[![下载安卓 APK](docs/assets/download-zh-Hans.svg)](https://github.com/drinkwatersmore/xiyu/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk)
+[![下载安卓 APK](docs/assets/download-zh-Hans.svg)](https://github.com/drinkwatersmore/Xiyu-Keyboard/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk)
 
-**[xiyu-0.0.2-arm64-v8a.apk](https://github.com/drinkwatersmore/xiyu/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk)** · [v0.0.2](https://github.com/drinkwatersmore/xiyu/releases/tag/v0.0.2) · 117.6 MiB · Android 8.0+ · arm64-v8a · [GPL-3.0](LICENSE)
+**[xiyu-0.0.2-arm64-v8a.apk](https://github.com/drinkwatersmore/Xiyu-Keyboard/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk)** · [v0.0.2](https://github.com/drinkwatersmore/Xiyu-Keyboard/releases/tag/v0.0.2) · 117.6 MiB · Android 8.0+ · arm64-v8a · [GPL-3.0](LICENSE)
 
 下载上方 **APK**，GitHub 的 Source code (zip) 是源码包。汐语由 [YuanZhe-99 的 Kotomo v0.1.8](https://github.com/YuanZhe-99/Kotomo) 修改而来，独立维护。第三方词库与组件各自保留原许可。
 
@@ -78,8 +78,8 @@ ab8a9ff8ec2e5cb583d409cc64d0766be10d55bcb552190c2828b0ef080c9b15
 开发环境需要 Git、Python 3、JDK 21 和 [build-lock.json](build-lock.json) 中的工具链。全新克隆按下方命令下载 11 个锁定的依赖。使用新版 GitHub 源码 ZIP 时，在解压后的根目录运行最后一行即可。脚本会在该目录初始化 Git 并登记子模块。Windows 可用 `py -3 scripts/setup-submodules.py`。
 
 ```bash
-git clone https://github.com/drinkwatersmore/xiyu.git
-cd xiyu
+git clone https://github.com/drinkwatersmore/Xiyu-Keyboard.git
+cd Xiyu-Keyboard
 python3 scripts/setup-submodules.py
 ```
 
@@ -91,4 +91,4 @@ python3 scripts/setup-submodules.py
 
 交互设计参考 Gboard、玛嗒玛嗒、微软拼音、搜狗输入法、SwiftKey 和 Google 日本語入力。项目与这些产品无隶属关系，未取用其代码、词库或图片。产品名归各权利人所有，Android 是 Google LLC 的商标。
 
-**作者的话**　汐语的修改由 Grok、ChatGPT、Claude 和 Gemini 协助完成，作者本人没有手写代码。有建议欢迎到 [汐语 Issues](https://github.com/drinkwatersmore/xiyu/issues) 留言，附上 Android 版本、输入模式和脱敏后的复现步骤。请温柔一点，不要骂作者啦（鞠躬）。
+**作者的话**　汐语的修改由 Grok、ChatGPT、Claude 和 Gemini 协助完成，作者本人没有手写代码。有建议欢迎到 [汐语 Issues](https://github.com/drinkwatersmore/Xiyu-Keyboard/issues) 留言，附上 Android 版本、输入模式和脱敏后的复现步骤。请温柔一点，不要骂作者啦（鞠躬）。

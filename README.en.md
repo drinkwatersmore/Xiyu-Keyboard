@@ -1,12 +1,12 @@
-[简体中文](README.md) · **English** · [日本語](README.ja.md)
+[简体中文](README.md) · **English** · [日本語](README.ja.md) · [Website](https://drinkwatersmore.github.io/Xiyu-Keyboard/en/)
 
-# 汐语 Xiyu · Android Keyboard for Chinese, English and Japanese
+# Xiyu Keyboard (汐语输入法) · Chinese, English and Japanese on Android
 
 Know the Pinyin for 池袋 but not its Japanese reading? Try `chidai ni kai ni ikou` for 池袋に買いに行こう. Xiyu is an Android input method (IME) that combines Pinyin, English and Japanese romaji on one keyboard. Everyday typing works offline.
 
-[![Download APK](docs/assets/download-en.svg)](https://github.com/drinkwatersmore/xiyu/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk)
+[![Download APK](docs/assets/download-en.svg)](https://github.com/drinkwatersmore/Xiyu-Keyboard/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk)
 
-**[xiyu-0.0.2-arm64-v8a.apk](https://github.com/drinkwatersmore/xiyu/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk)** · [v0.0.2](https://github.com/drinkwatersmore/xiyu/releases/tag/v0.0.2) · 117.6 MiB · Android 8.0+ · arm64-v8a · [GPL-3.0](LICENSE)
+**[xiyu-0.0.2-arm64-v8a.apk](https://github.com/drinkwatersmore/Xiyu-Keyboard/releases/download/v0.0.2/xiyu-0.0.2-arm64-v8a.apk)** · [v0.0.2](https://github.com/drinkwatersmore/Xiyu-Keyboard/releases/tag/v0.0.2) · 117.6 MiB · Android 8.0+ · arm64-v8a · [GPL-3.0](LICENSE)
 
 Install the **APK** above. Source code (zip) contains the project files. Xiyu is an independently maintained modification of [Kotomo v0.1.8 by YuanZhe-99](https://github.com/YuanZhe-99/Kotomo). Third-party data and components retain their own licenses.
 
@@ -78,8 +78,8 @@ ab8a9ff8ec2e5cb583d409cc64d0766be10d55bcb552190c2828b0ef080c9b15
 Install Git, Python 3, JDK 21 and the tools in [build-lock.json](build-lock.json). The commands below fetch the 11 pinned dependencies. For a GitHub source ZIP that includes this script, run just the last line from the extracted root. It initializes Git there and registers the submodules. On Windows use `py -3 scripts/setup-submodules.py`.
 
 ```bash
-git clone https://github.com/drinkwatersmore/xiyu.git
-cd xiyu
+git clone https://github.com/drinkwatersmore/Xiyu-Keyboard.git
+cd Xiyu-Keyboard
 python3 scripts/setup-submodules.py
 ```
 
@@ -91,4 +91,4 @@ Xiyu and Kotomo use [GPL-3.0](LICENSE). Mitsu © Mitsu authors, [license](third_
 
 Design references include Gboard, 玛嗒玛嗒, Microsoft Pinyin, Sogou Pinyin, SwiftKey and Google Japanese Input. Xiyu has no affiliation with these products and uses none of their code, dictionaries or images. Product names belong to their owners. Android is a trademark of Google LLC.
 
-**Author’s note**　Grok, ChatGPT, Claude and Gemini wrote the Xiyu modifications. I did not write code by hand. Please be kind when sharing feedback in [Xiyu Issues](https://github.com/drinkwatersmore/xiyu/issues). Include the Android version, mode and steps with private text removed.
+**Author’s note**　Grok, ChatGPT, Claude and Gemini wrote the Xiyu modifications. I did not write code by hand. Please be kind when sharing feedback in [Xiyu Issues](https://github.com/drinkwatersmore/Xiyu-Keyboard/issues). Include the Android version, mode and steps with private text removed.
