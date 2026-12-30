@@ -39,7 +39,8 @@ import java.util.zip.ZipInputStream;
  * kanji words and English → Japanese words. Run from the repository root:
  * {@code java lexicon/CrossLexicon.java [--offline]}.
  *
- * <p>Inputs: the pinned sources in {@link #SOURCES}, kept under {@code .deps/<source>/}; missing
+ * <p>Inputs: the pinned sources in {@link #SOURCES}, kept in {@code lexicon/sources/} for CC-CEDICT
+ * and {@code .deps/<source>/} otherwise. Missing cached
  * files are downloaded unless {@code --offline} is given, and every file must match its pinned
  * SHA-256. Outputs (build output, never committed): {@code build/lexicon/pinyin-ja.tsv},
  * {@code build/lexicon/en-ja.tsv}, {@code build/lexicon/pinyin-skipped.tsv} and
@@ -52,6 +53,8 @@ import java.util.zip.ZipInputStream;
  */
 public final class CrossLexicon {
     private static final Path DEPS = Path.of(".deps");
+    // MDBG replaces its live URL. Read the original, hash-checked snapshot even with a cold cache.
+    private static final Path CEDICT = Path.of("lexicon/sources/cc-cedict-20261229.zip");
     private static final Path OUT = Path.of("build", "lexicon");
 
     /** One downloadable file: where it comes from, its name under .deps/<source>/, its pin. */
@@ -65,7 +68,7 @@ public final class CrossLexicon {
 
     /**
      * The pinned sources. Notes: CC-CEDICT is published only as "the current file", so its pin is
-     * the header date plus the hash; a newer upload fails the check until the pin is moved.
+     * the header date and hash of the snapshot distributed with the source tree.
      */
     private static final List<Source> SOURCES = List.of(
             new Source("mozc", "3.35.6354 (commit 0136c35782536cb43d710575c311cd4185982738)",
@@ -89,9 +92,9 @@ public final class CrossLexicon {
                     new Remote(OPENCC_RAW + "JPShinjitaiPhrases.txt", "JPShinjitaiPhrases.txt", "799c9d69d78fcf96b35110693866bd34a070e4f50e6be55a4ecf8080cd2832d6"))),
             new Source("unihan", "18.0.0", "Unicode-3.0", "https://www.unicode.org/Public/18.0.0/ucd/", List.of(
                     new Remote("https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip", "Unihan.zip", "4c93ea9c1f636451729a840978f1667a53886af37ba854fdcce109721c63d43e"))),
-            new Source("cc-cedict", "2026-11-14T02:25:17Z", "CC-BY-SA-4.0",
+            new Source("cc-cedict", "2026-12-29T05:38:59Z", "CC-BY-SA-4.0",
                     "https://www.mdbg.net/chinese/dictionary?page=cc-cedict", List.of(
-                    new Remote("https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.zip", "cedict_1_0_ts_utf-8_mdbg.zip", "d03cba2ee4d886aed7b55d81a558fc5fe8f1e00d6da7135eb68f4949c543504f"))),
+                    new Remote("https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.zip", "cedict_1_0_ts_utf-8_mdbg.zip", "80baf12fa58a09e08fdabc57e60a6c1f933edee5d3529bec8f39140ae66ab28d"))),
             new Source("jmdict", "jmdict-simplified 3.6.2+20261109214828 (JMdict 2026-11-09)", "CC-BY-SA-4.0 (EDRDG licence)",
                     "https://github.com/scriptin/jmdict-simplified/releases/tag/3.6.2%2B20261109214828", List.of(
                     new Remote("https://github.com/scriptin/jmdict-simplified/releases/download/3.6.2%2B20261109214828/jmdict-eng-3.6.2%2B20261109214828.json.zip",
@@ -196,18 +199,24 @@ public final class CrossLexicon {
         }
     }
 
+    /** Resolve MDBG from the source tree and the other inputs from the download cache. */
+    private static Path sourcePath(Source s, Remote r) {
+        return s.id().equals("cc-cedict") ? CEDICT : DEPS.resolve(s.id()).resolve(r.file());
+    }
+
     /**
-     * Makes sure one pinned file is present under .deps/ and matches its hash.
+     * Verifies one pinned snapshot or cached download and fetches missing remote inputs.
      * Inputs: offline forbids downloading; problems receives one line per failure; hashes
      * receives the verified hash by path.
      * Side effects: downloads to a .part file and moves it into place only when the hash matches.
      */
     private static void ensure(Source s, Remote r, boolean offline, List<String> problems, Map<String, String> hashes) {
-        Path file = DEPS.resolve(s.id()).resolve(r.file());
+        Path file = sourcePath(s, r);
+        boolean snapshot = file.equals(CEDICT);
         try {
             if (!Files.exists(file)) {
-                if (offline) {
-                    problems.add("missing " + slash(file) + " (offline)");
+                if (snapshot || offline) {
+                    problems.add("missing " + slash(file) + (snapshot ? " (restore the pinned snapshot)" : " (offline)"));
                     return;
                 }
                 Files.createDirectories(file.getParent());
@@ -249,7 +258,7 @@ public final class CrossLexicon {
     private void build(Map<String, String> hashes) throws IOException {
         loadUnihan(DEPS.resolve("unihan/Unihan.zip"));
         loadOpenCc(DEPS.resolve("opencc"));
-        loadCedict(DEPS.resolve("cc-cedict/cedict_1_0_ts_utf-8_mdbg.zip"));
+        loadCedict(CEDICT);
         loadNounId(DEPS.resolve("mozc/id.def"));
 
         List<Row> en = new ArrayList<>();
@@ -1086,7 +1095,7 @@ public final class CrossLexicon {
                     .append(", \"files\": [");
             for (int k = 0; k < s.files().size(); k++) {
                 Remote r = s.files().get(k);
-                String path = slash(DEPS.resolve(s.id()).resolve(r.file()));
+                String path = slash(sourcePath(s, r));
                 b.append(k == 0 ? "\n" : ",\n").append("      {\"url\": ").append(quote(r.url()))
                         .append(", \"sha256\": ").append(quote(hashes.get(path))).append("}");
             }

@@ -34,7 +34,8 @@ import java.util.zip.ZipInputStream;
  * CLDR annotations. Run from the repository root:
  * {@code java lexicon/EmojiData.java [--offline] [output.tsv]}.
  *
- * <p>Inputs: the pinned sources in {@link #SOURCES}, kept under {@code .deps/<source>/}; missing
+ * <p>Inputs: the pinned sources in {@link #SOURCES}, kept in {@code lexicon/sources/} for CC-CEDICT
+ * and {@code .deps/<source>/} otherwise. Missing cached
  * files are downloaded unless {@code --offline} is given, and every file must match its pinned
  * SHA-256. Output (build output, never committed): {@code build/emoji/emoji.tsv} unless another
  * path is given. Its lines, tab-separated:
@@ -57,6 +58,8 @@ import java.util.zip.ZipInputStream;
  */
 public final class EmojiData {
     private static final Path DEPS = Path.of(".deps");
+    // MDBG replaces its live URL. Read the original, hash-checked snapshot even with a cold cache.
+    private static final Path CEDICT = Path.of("lexicon/sources/cc-cedict-20261229.zip");
     private static final Path DEFAULT_OUT = Path.of("build", "emoji", "emoji.tsv");
 
     /** One downloadable file: where it comes from, its name under .deps/<source>/, its pin. */
@@ -101,9 +104,9 @@ public final class EmojiData {
             new Source("unihan", "18.0.0", List.of(
                     new Remote("https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip", "Unihan.zip",
                             "4c93ea9c1f636451729a840978f1667a53886af37ba854fdcce109721c63d43e"))),
-            new Source("cc-cedict", "2026-11-14T02:25:17Z", List.of(
+            new Source("cc-cedict", "2026-12-29T05:38:59Z", List.of(
                     new Remote("https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.zip", "cedict_1_0_ts_utf-8_mdbg.zip",
-                            "d03cba2ee4d886aed7b55d81a558fc5fe8f1e00d6da7135eb68f4949c543504f"))),
+                            "80baf12fa58a09e08fdabc57e60a6c1f933edee5d3529bec8f39140ae66ab28d"))),
             new Source("mozc", "3.35.6354", List.of(
                     new Remote(MOZC_RAW + "dictionary00.txt", "dictionary00.txt", "9e07ce292932c4fff327ed8cb06274c09acca556bd8bdf7c7ef1f6173eae3b61"),
                     new Remote(MOZC_RAW + "dictionary01.txt", "dictionary01.txt", "836fd5fd8399510de0d8ef7b33be913cca6bbaee7b712cc8045fba03f4c75a89"),
@@ -173,17 +176,23 @@ public final class EmojiData {
         }
     }
 
+    /** Resolve MDBG from the source tree and the other inputs from the download cache. */
+    private static Path sourcePath(Source s, Remote r) {
+        return s.id().equals("cc-cedict") ? CEDICT : DEPS.resolve(s.id()).resolve(r.file());
+    }
+
     /**
-     * Makes sure one pinned file is present under .deps/ and matches its hash.
+     * Verifies one pinned snapshot or cached download and fetches missing remote inputs.
      * Inputs: offline forbids downloading; problems receives one line per failure.
      * Side effects: downloads to a .part file and moves it into place only when the hash matches.
      */
     private static void ensure(Source s, Remote r, boolean offline, List<String> problems) {
-        Path file = DEPS.resolve(s.id()).resolve(r.file());
+        Path file = sourcePath(s, r);
+        boolean snapshot = file.equals(CEDICT);
         try {
             if (!Files.exists(file)) {
-                if (offline) {
-                    problems.add("missing " + slash(file) + " (offline)");
+                if (snapshot || offline) {
+                    problems.add("missing " + slash(file) + (snapshot ? " (restore the pinned snapshot)" : " (offline)"));
                     return;
                 }
                 Files.createDirectories(file.getParent());
@@ -222,7 +231,7 @@ public final class EmojiData {
     private void build(Path out) throws IOException {
         readEmojiTest(DEPS.resolve("unicode-emoji/emoji-test.txt"));
         readUnihan(DEPS.resolve("unihan/Unihan.zip"));
-        readCedict(DEPS.resolve("cc-cedict/cedict_1_0_ts_utf-8_mdbg.zip"));
+        readCedict(CEDICT);
         Map<String, Map<String, Annotation>> cldr = new LinkedHashMap<>();
         for (String locale : LOCALES) {
             Map<String, Annotation> merged = new HashMap<>();

@@ -33,6 +33,7 @@
 | `app/src/main/java/com/yuanzhe/kotomo/settings/ClipboardPage.kt` | 设置中的剪贴板历史（[clipboard.md](../clipboard.md)）：搜索、分类（含图片）、编辑文字/固定/短语与预览图片、一次删除多项、快捷短语；显示在剪贴板选项里的“不保留剪贴的应用” | `ClipboardPage`、`AppsSection`、`ClipFilter` |
 | `app/src/main/java/com/yuanzhe/kotomo/ime/clipboard/VerificationCodes.kt` | 从复制的文本中识别验证码：带上下文的排序结果，排除日期、价格、电话与订单号（纯 Kotlin，有单元测试） | `find`、`bare` |
 | `app/src/main/java/com/yuanzhe/kotomo/ime/clipboard/ClipboardPanel.kt`、`QuickPaste.kt` | 在键盘位置显示的剪贴板面板（含图片在内的四个分类、两列文字与图片卡片、出现在所属卡片旁边的长按菜单）。经典玻璃画成整齐的两列表，潮汐玻璃画成高低错落、互相粘连的水滴（`laneJoins`）。等高单行 `bar_height` 快捷输入条共占 `barContainer`：左侧“更多”按钮，验证码、文本与图片，关闭按钮，以及按输入框打字静默（每条剪贴一次，时长在设置里定） | `ClipboardPanel`、`laneJoins`、`QuickPaste`、`QuickPasteStrip` |
+| `lexicon/sources/` | MDBG 发布的 CC-CEDICT 原包，为表情搜索和跨语言词库提供拼音读音 | `sourcePath` |
 | `lexicon/EmojiData.java` | Emoji 数据管线：下载并校验 Unicode Emoji 与 CLDR 数据，生成 `emoji.tsv`（分组、肤色、键；拼音取自 CC-CEDICT 与 Unihan，假名取自 Mozc，罗马字为平文式；每个键下的 Emoji 最贴切的在前：名称正好是这个键的，然后是关键词，事物本身排在动物表情脸和组合序列之前，再按键盘顺序）；由应用的 `emojiData` 任务调用 | `main`、`SOURCES`、`index`、`write` |
 | `app/src/main/java/com/yuanzhe/kotomo/ime/Probe.kt` | S1 的测量（只有耗时和内存：按下 → 键绘制（超过 1 秒才画出的不算）、按键生效 → 候选绘制、每键的引擎耗时、冷启动、内存）及其保存的摘要 | `Probe`、`LatencyStats` |
 | `app/src/main/java/com/yuanzhe/kotomo/settings/MainActivity.kt` | 设置应用：悬浮玻璃栏下的四个标签页（键盘、打字、智能、更多）、从它们推入的页面、对全部选项的搜索、设置引导卡片与试打框、840 dp 起的双栏。`KotomoTheme` 给出所选玻璃的 Material 3 配色，明暗由 `shade` 决定。搜索栏停在键盘上方；在页面里打字时，正在写的一行滚到键盘上面 | `SettingsApp`、`TabPage`、`PageView`、`SearchPage`、`SetupCard`、`KotomoTheme` |

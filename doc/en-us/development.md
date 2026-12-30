@@ -133,11 +133,7 @@ on a new repository builds in full; no artifact has to exist beforehand. A diffe
 hashes `build-lock.json` records (those of the development host's build) is a warning, not a
 failure, since another distribution may not build byte for byte the same. The release APK is signed
 when the secrets `KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` exist and is
-left unsigned otherwise, with the workflow still passing; only the `release` job requires them. The
-pinned downloads in `.deps/` are cached under the pins themselves and saved even when the `data` job
-fails, because CC-CEDICT is published only as the current file: once MDBG replaces it, a fresh
-download no longer matches its pin, the job fails with "Pinned data source changed", and the pin
-has to be moved on purpose (with `CheckSamples` and the whole corpus run again).
+left unsigned otherwise, with the workflow still passing; only the `release` job requires them. Downloads are cached in `.deps/` under their pins. MDBG replaces its live file, so both generators read the unmodified CC-CEDICT snapshot from `lexicon/sources/` and verify its SHA-256. Re-run `CheckSamples` and the full conversion corpus after a snapshot update.
 
 The workflows run on the public GitHub repository (the `github` remote), recreated on 2026-11-14
 after the first one was deleted with its runs, artifacts and secrets when the project was archived

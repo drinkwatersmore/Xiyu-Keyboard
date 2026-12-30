@@ -111,8 +111,7 @@ Mozc 只来自同一次运行：Bazel 要一个小时以上，所以 `mozc.yml` 
 不需要事先存在任何产物。与 `build-lock.json` 记录的哈希（开发主机构建的哈希）不同时只给出警告、不算失败，因为换一个发行版不一定能逐字节构建出相同的结果。
 机密 `KEYSTORE_BASE64`、`STORE_PASSWORD`、`KEY_ALIAS` 与 `KEY_PASSWORD` 存在时 release APK 签名，否则不签名，工作流照样通过；
 只有 `release` 作业要求它们。
-`.deps/` 中锁定的下载以锁定值本身为键缓存，`data` 作业失败时也会保存，因为 CC-CEDICT 只发布当前文件：MDBG 一换文件，
-新下载的文件就对不上锁定，作业以"Pinned data source changed"失败，需要有意移动锁定（并重跑 `CheckSamples` 与整套语料）。
+其余下载按锁定值缓存在 `.deps/`。MDBG 会替换在线文件，因此两个生成工具都读取 `lexicon/sources/` 下的 CC-CEDICT 原始快照并核对 SHA-256。更新快照后要重跑 `CheckSamples` 和整套转换语料。
 
 工作流在公开的 GitHub 仓库（远端 `github`）上运行。原仓库在项目于 2026-11-04 归档时连同运行记录、产物和机密一起删除，
 2026-11-14 重建。`main` 同时推到两个远端。没有命中 Mozc 缓存的运行约 45 分钟（Mozc 约 22 分钟）；命中缓存时 15 到 22 分钟
