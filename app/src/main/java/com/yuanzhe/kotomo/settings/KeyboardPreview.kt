@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖真正的 KeyboardView 和 CandidateBar，用 KeyboardColors 取当前主题或借用另一个主题的颜色。
+ * [INPUT]: 依赖真正的 KeyboardView 和 CandidateBar，构造视图时临时借用预览主题的颜色。
  * [OUTPUT]: KeyboardPreview 是能按的小键盘，BarPreview 是候选栏，KeyboardThumb 是某个主题的静态缩略图。
  * [POS]: 大小、样子、排布和候选栏页面在顶上放预览。主题页用缩略图选主题。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
@@ -27,6 +27,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,6 +54,8 @@ import com.yuanzhe.kotomo.ime.Layout
 import com.yuanzhe.kotomo.ime.Mode
 import com.yuanzhe.kotomo.ime.PopupLayer
 import com.yuanzhe.kotomo.ime.ThemeBackground
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /** How large the example keyboard is drawn, against the real one. */
@@ -70,19 +73,23 @@ internal fun KeyboardPreview(settings: Settings, store: SettingsStore) {
     DisposableEffect(Unit) { onDispose { sound.close() } }
     var said by remember { mutableStateOf<String?>(null) }
     val config = LocalConfiguration.current
-    Look(settings, store) { theme ->
-        Column(Modifier.fillMaxWidth().drawBehind { drawRect(Color(KeyboardColors.color(context, R.color.kb_background))) }) {
+    Look(settings, store) { theme, colors, picture ->
+        Column(Modifier.fillMaxWidth().drawBehind { drawRect(Color(colors.getValue(R.color.kb_background))) }) {
             Box(Modifier.fillMaxWidth().height(34.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
                 Text(
                     said ?: stringResource(R.string.preview_hint), maxLines = 1, style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (said == null) FontWeight.Normal else FontWeight.SemiBold,
-                    color = Color(KeyboardColors.color(context, if (said == null) R.color.kb_ink_secondary else R.color.kb_ink)),
+                    color = Color(colors.getValue(if (said == null) R.color.kb_ink_secondary else R.color.kb_ink)),
                 )
             }
             AndroidView(
                 { c ->
-                    val popups = PopupLayer(c)
-                    ScaledKeys(c, KeyboardView(c, popups) { action, _, _ -> said = describe(c, action) }.also { it.keySound = sound }, popups)
+                    KeyboardColors.borrow(c, theme, picture) {
+                        val popups = PopupLayer(c)
+                        val keys = KeyboardView(c, popups) { action, _, _ -> said = describe(c, action) }
+                        keys.keySound = sound
+                        ScaledKeys(c, keys, popups)
+                    }
                 },
                 Modifier.fillMaxWidth(),
             ) { frame ->
@@ -102,10 +109,12 @@ private fun c(view: View) = view.resources.displayMetrics.density
 /** Shows the candidate bar with an example, as [settings] make it. */
 @Composable
 internal fun BarPreview(settings: Settings, store: SettingsStore) {
-    val context = LocalContext.current
-    Look(settings, store) {
-        Column(Modifier.fillMaxWidth().drawBehind { drawRect(Color(KeyboardColors.color(context, R.color.kb_background))) }.padding(vertical = 6.dp)) {
-            AndroidView({ c -> CandidateBar(c, {}, {}, {}) }, Modifier.fillMaxWidth()) { bar ->
+    Look(settings, store) { theme, colors, picture ->
+        Column(Modifier.fillMaxWidth().drawBehind { drawRect(Color(colors.getValue(R.color.kb_background))) }.padding(vertical = 6.dp)) {
+            AndroidView(
+                { c -> KeyboardColors.borrow(c, theme, picture) { CandidateBar(c, {}, {}, {}) } },
+                Modifier.fillMaxWidth(),
+            ) { bar ->
                 val m = settings.mixed
                 val words = SAMPLE.filter { it.language in m.languages }
                 val emoji = if (m.cross.emoji) (if (m.emojiEager) 3 else emojiPlace(m.weightEmoji) - 1).coerceAtMost(words.size) else -1
@@ -176,19 +185,30 @@ private fun drawThumb(context: Context, theme: Theme, picture: Bitmap?, width: I
 private const val THUMB_ENGLISH = "nihao"
 private val THUMB_WORDS = listOf("你好", "你", "拟好", "妮", THUMB_ENGLISH, "泥")
 
-/** Draws [content] in the colours of the theme in use, again whenever the theme changes. */
+/** Resolve the preview locally. Only the AndroidView factories borrow the keyboard palette. */
 @Composable
-private fun Look(settings: Settings, store: SettingsStore, content: @Composable (Theme) -> Unit) {
+private fun Look(
+    settings: Settings,
+    store: SettingsStore,
+    content: @Composable (Theme, Map<Int, Int>, Bitmap?) -> Unit,
+) {
     val context = LocalContext.current
     val library = remember { ThemeLibrary.get(context) }
     val state by library.state.collectAsState()
     val stored by store.themeFlow.collectAsState()
     val current = stored ?: settings.asTheme()
     val theme = state.forMode(Mode.MIXED, current)
-    // The views read their colours as they are made, so another theme (or night) makes new ones.
-    key(theme, LocalConfiguration.current.uiMode) {
-        remember { KeyboardColors.apply(context, theme, library.image(theme.image)) }
-        content(theme)
+    val config = LocalConfiguration.current
+    val colors = remember(context, theme, config.uiMode) { KeyboardColors.palette(context, theme) }
+    val width = context.resources.displayMetrics.widthPixels.coerceAtLeast(1)
+    key(theme.image, width) {
+        val picture by produceState<Bitmap?>(null) {
+            value = withContext(Dispatchers.IO) {
+                library.image(theme.image)?.let { KeyboardColors.decode(it, width) }
+            }
+        }
+        // The views read colors at construction, including when the picture becomes available.
+        key(theme, config.uiMode, picture) { content(theme, colors, picture) }
     }
 }
 

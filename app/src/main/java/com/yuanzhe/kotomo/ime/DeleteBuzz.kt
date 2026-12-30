@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖删除阶段、重复间隔和硬件脉冲时长。
+ * [INPUT]: 依赖删除阶段、重复间隔和按阶段顺序查询的硬件脉冲时长。
  * [OUTPUT]: DeleteBuzzPlan 安排连删的声震节拍，DeleteBuzzer 发送成串的触觉反馈。
  * [POS]: 响应输入法实际执行的连删，也替 FlickFeel 播放字母键上下滑的震动。不参与单次点按。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
@@ -108,12 +108,14 @@ class DeleteBuzzer(private val context: Context) {
     private val primitiveMs: Map<DeleteStage, Int> = run {
         val typical = mapOf(DeleteStage.LETTER to 6, DeleteStage.WORD to 14, DeleteStage.LINE to 26)
         if (!primitives || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@run typical
-        val ids = intArrayOf(
-            VibrationEffect.Composition.PRIMITIVE_TICK,
-            VibrationEffect.Composition.PRIMITIVE_CLICK,
-            VibrationEffect.Composition.PRIMITIVE_THUD,
-        )
-        val measured = runCatching { vibrator?.getPrimitiveDurations(*ids) }.getOrNull()
+        // The returned durations follow the argument order, matching DeleteStage.entries.
+        val measured = runCatching {
+            vibrator?.getPrimitiveDurations(
+                VibrationEffect.Composition.PRIMITIVE_TICK,
+                VibrationEffect.Composition.PRIMITIVE_CLICK,
+                VibrationEffect.Composition.PRIMITIVE_THUD,
+            )
+        }.getOrNull()
         if (measured == null || measured.size != 3) typical
         else DeleteStage.entries.zip(measured.toList()).associate { (stage, ms) -> stage to (if (ms > 0) ms else typical.getValue(stage)) }
     }

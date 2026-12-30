@@ -2,6 +2,8 @@
 
 ## Xiyu 0.0.3 (unreleased)
 
+- Fixed a call to an Android 9 font API on the settings sliders on Android 8.0 and 8.1. Keyboard and candidate previews now borrow colors only while creating views, keeping the active input method’s palette intact.
+- Pass the vibration constants directly when querying durations for held deletion. Letter, word and line order, timing and fallback values remain unchanged.
 - Restored the 11 pinned gitlinks and executable scripts. Git clones and GitHub source archives can prepare the same dependencies. Engine revisions are unchanged.
 - Included MDBG’s unmodified 2026-12-29T05:38:59Z CC-CEDICT archive. Both the emoji and cross-language lexicon generators verify its hash.
 - Fixed the read-only directory test on Linux. CI packages only arm64-v8a and checks the release signer. An opt-in preview installs alongside the stable keyboard.

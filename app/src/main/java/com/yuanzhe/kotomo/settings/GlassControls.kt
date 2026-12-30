@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖 plates() 给出的画笔、GlassParts 的控件画法，以及 Compose 的触摸和无障碍语义。
+ * [INPUT]: 依赖 plates() 给出的画笔、GlassParts 的控件画法、系统字体接口以及 Compose 的触摸和无障碍语义。
  * [OUTPUT]: 提供开关、滑杆、分段、多选、勾选、按钮和输入框，另有 Springs、Press 和 sinks。
  * [POS]: 设置页和键盘快捷设置共用的控件。这里只管手势和进度，形状都由 GlassParts 画。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
@@ -9,6 +9,7 @@ package com.yuanzhe.kotomo.settings
 import android.animation.ValueAnimator
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -199,7 +200,16 @@ internal fun GlassSlider(value: Int, range: IntRange, step: Int, label: String, 
     val rest = animateFloatAsState((value - range.first) / span, Springs.follow(plates.tidal), label = "value")
     val pen = with(LocalDensity.current) { 15.5.sp.toPx() }.let { size ->
         remember(size, plates) {
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size; textAlign = Paint.Align.CENTER; typeface = Typeface.create(Typeface.DEFAULT, 600, false); color = plates.ink }
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = size
+                textAlign = Paint.Align.CENTER
+                typeface = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    Typeface.create(Typeface.DEFAULT, 600, false)
+                } else {
+                    Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                }
+                color = plates.ink
+            }
         }
     }
     val dragged by rememberUpdatedState(drag)
