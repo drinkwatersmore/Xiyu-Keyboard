@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖 LearningData、KeyboardMemory、PersonalFiles 与临时目录。
+ * [INPUT]: 依赖 LearningData、KeyboardMemory、PersonalFiles 与临时目录的实际写权限。
  * [OUTPUT]: 验证清除学习数据删什么、留什么，以及删不掉、读不出目录、写不进时如实报告，重试强制落盘。
  * [POS]: PLAN §8.8 与 review3 B2 的主机测试。混合读法和下一词的故障注入在 MixedLearningTest、PredictionsTest。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
@@ -15,6 +15,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.nio.file.Files
 import java.util.concurrent.CompletableFuture
 
 /** PLAN §8.8 Clear learning data: what goes and, as negative cases, what stays. */
@@ -45,9 +46,14 @@ class LearningDataTest {
         val profile = folder.newFolder("profile2")
         val locked = db.setWritable(false, false)
         try {
-            // Without permission to remove the directory's entries the delete fails (where the host honors it).
-            if (locked && !File(db, "probe").let { it.createNewFile().also { made -> if (made) it.delete() } }) {
+            // Creating a probe file itself throws on read-only directories on Linux. Check the
+            // effective permission first so we test clearFiles on both normal and privileged hosts.
+            if (locked && !Files.isWritable(db.toPath())) {
                 assertFalse(LearningData.clearFiles(user, profile))
+                assertTrue(File(db, "CURRENT").isFile)
+            } else {
+                assertTrue(LearningData.clearFiles(user, profile))
+                assertFalse(db.exists())
             }
         } finally {
             db.setWritable(true, false)
